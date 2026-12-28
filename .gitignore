@@ -1,0 +1,6 @@
+node_modules
+dist
+public/py/pyodide*
+public/py/stdlib.json
+__pycache__
+*.zip

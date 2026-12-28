@@ -1,0 +1,956 @@
+[
+ {
+  "grade": 5,
+  "term": 3,
+  "week": 1,
+  "lesson": 17,
+  "section": "Section 3: Fundamentals of Programming in Python Using the turtle Library",
+  "title": "Algorithms and Intelligent Systems",
+  "objectives": [
+   {
+    "code": "5.3.3.3",
+    "text": "explain the difference between an algorithm that follows predefined rules and a system that analyses data to produce a response"
+   }
+  ],
+  "hours": 1,
+  "dates": "11.01–15.01",
+  "note": ""
+ },
+ {
+  "grade": 5,
+  "term": 3,
+  "week": 2,
+  "lesson": 18,
+  "section": "Section 3: Fundamentals of Programming in Python Using the turtle Library",
+  "title": "Introduction to the Programming Environment and the turtle Library",
+  "objectives": [
+   {
+    "code": "5.3.1.1",
+    "text": "implement linear algorithms in Python using the turtle library"
+   }
+  ],
+  "hours": 1,
+  "dates": "18.01–22.01",
+  "note": ""
+ },
+ {
+  "grade": 5,
+  "term": 3,
+  "week": 3,
+  "lesson": 19,
+  "section": "Section 3: Fundamentals of Programming in Python Using the turtle Library",
+  "title": "Controlling Movement and Speed",
+  "objectives": [
+   {
+    "code": "5.3.1.2",
+    "text": "use commands for movement, turning, speed and position to create graphical images"
+   }
+  ],
+  "hours": 1,
+  "dates": "25.01–29.01",
+  "note": ""
+ },
+ {
+  "grade": 5,
+  "term": 3,
+  "week": 4,
+  "lesson": 20,
+  "section": "Section 3: Fundamentals of Programming in Python Using the turtle Library",
+  "title": "Controlling Movement and Speed",
+  "objectives": [
+   {
+    "code": "5.3.1.2",
+    "text": "use commands for movement, turning, speed and position to create graphical images"
+   }
+  ],
+  "hours": 1,
+  "dates": "01.02–05.02",
+  "note": ""
+ },
+ {
+  "grade": 5,
+  "term": 3,
+  "week": 5,
+  "lesson": 21,
+  "section": "Section 3: Fundamentals of Programming in Python Using the turtle Library",
+  "title": "Colour, Thickness and Shape",
+  "objectives": [
+   {
+    "code": "5.3.1.3",
+    "text": "use command parameters (colour, line thickness, fill and shape) to decorate graphical objects and create original drawings"
+   }
+  ],
+  "hours": 1,
+  "dates": "08.02–12.02",
+  "note": ""
+ },
+ {
+  "grade": 5,
+  "term": 3,
+  "week": 6,
+  "lesson": 22,
+  "section": "Section 3: Fundamentals of Programming in Python Using the turtle Library",
+  "title": "Colour, Thickness and Shape",
+  "objectives": [
+   {
+    "code": "5.3.1.3",
+    "text": "use command parameters (colour, line thickness, fill and shape) to decorate graphical objects and create original drawings"
+   }
+  ],
+  "hours": 1,
+  "dates": "15.02–19.02",
+  "note": ""
+ },
+ {
+  "grade": 5,
+  "term": 3,
+  "week": 7,
+  "lesson": 23,
+  "section": "Section 3: Fundamentals of Programming in Python Using the turtle Library",
+  "title": "Repetition (for Loop)",
+  "objectives": [
+   {
+    "code": "5.3.1.4",
+    "text": "use a for loop, following a ready-made example, to carry out repeated actions when constructing simple shapes and patterns"
+   }
+  ],
+  "hours": 1,
+  "dates": "22.02–26.02",
+  "note": ""
+ },
+ {
+  "grade": 5,
+  "term": 3,
+  "week": 8,
+  "lesson": 24,
+  "section": "Section 3: Fundamentals of Programming in Python Using the turtle Library",
+  "title": "Repetition (for Loop)",
+  "objectives": [
+   {
+    "code": "5.3.1.4",
+    "text": "use a for loop, following a ready-made example, to carry out repeated actions when constructing simple shapes and patterns"
+   }
+  ],
+  "hours": 1,
+  "dates": "01.03–05.03",
+  "note": ""
+ },
+ {
+  "grade": 5,
+  "term": 3,
+  "week": 9,
+  "lesson": 25,
+  "section": "Section 3: Fundamentals of Programming in Python Using the turtle Library",
+  "title": "Branching (if)",
+  "objectives": [
+   {
+    "code": "5.3.1.5",
+    "text": "use a simple if condition in a program, following a ready-made example"
+   }
+  ],
+  "hours": 1,
+  "dates": "08.03–12.03",
+  "note": "БЖБ №3"
+ },
+ {
+  "grade": 5,
+  "term": 3,
+  "week": 10,
+  "lesson": 26,
+  "section": "Section 3: Fundamentals of Programming in Python Using the turtle Library",
+  "title": "Branching (if)",
+  "objectives": [
+   {
+    "code": "5.3.1.5",
+    "text": "use a simple if condition in a program, following a ready-made example"
+   }
+  ],
+  "hours": 1,
+  "dates": "15.03–19.03",
+  "note": ""
+ },
+ {
+  "grade": 6,
+  "term": 3,
+  "week": 1,
+  "lesson": 17,
+  "section": "Section 3: Programming in Python",
+  "title": "Language Alphabet. Syntax",
+  "objectives": [
+   {
+    "code": "6.3.1.1",
+    "text": "output text messages containing the characters ', \" and \\ using escape sequences (\\n)"
+   }
+  ],
+  "hours": 1,
+  "dates": "11.01–15.01",
+  "note": ""
+ },
+ {
+  "grade": 6,
+  "term": 3,
+  "week": 2,
+  "lesson": 18,
+  "section": "Section 3: Programming in Python",
+  "title": "Language Alphabet. Syntax",
+  "objectives": [
+   {
+    "code": "6.3.1.1",
+    "text": "output text messages containing the characters ', \" and \\ using escape sequences (\\n)"
+   }
+  ],
+  "hours": 1,
+  "dates": "18.01–22.01",
+  "note": ""
+ },
+ {
+  "grade": 6,
+  "term": 3,
+  "week": 3,
+  "lesson": 19,
+  "section": "Section 3: Programming in Python",
+  "title": "Data Types",
+  "objectives": [
+   {
+    "code": "6.2.1.1",
+    "text": "use variables by assigning and converting values of different types (str, int, float, bool)"
+   }
+  ],
+  "hours": 1,
+  "dates": "25.01–29.01",
+  "note": ""
+ },
+ {
+  "grade": 6,
+  "term": 3,
+  "week": 4,
+  "lesson": 20,
+  "section": "Section 3: Programming in Python",
+  "title": "Data Types",
+  "objectives": [
+   {
+    "code": "6.2.1.1",
+    "text": "use variables by assigning and converting values of different types (str, int, float, bool)"
+   }
+  ],
+  "hours": 1,
+  "dates": "01.02–05.02",
+  "note": ""
+ },
+ {
+  "grade": 6,
+  "term": 3,
+  "week": 5,
+  "lesson": 21,
+  "section": "Section 3: Programming in Python",
+  "title": "Rules for Writing Arithmetic Expressions",
+  "objectives": [
+   {
+    "code": "6.3.1.2",
+    "text": "use addition, subtraction, multiplication, division, exponentiation, integer division and remainder operations in program code"
+   }
+  ],
+  "hours": 1,
+  "dates": "08.02–12.02",
+  "note": ""
+ },
+ {
+  "grade": 6,
+  "term": 3,
+  "week": 6,
+  "lesson": 22,
+  "section": "Section 3: Programming in Python",
+  "title": "Rules for Writing Arithmetic Expressions",
+  "objectives": [
+   {
+    "code": "6.3.1.2",
+    "text": "use addition, subtraction, multiplication, division, exponentiation, integer division and remainder operations in program code"
+   }
+  ],
+  "hours": 1,
+  "dates": "15.02–19.02",
+  "note": ""
+ },
+ {
+  "grade": 6,
+  "term": 3,
+  "week": 7,
+  "lesson": 23,
+  "section": "Section 3: Programming in Python",
+  "title": "Data Input and Output",
+  "objectives": [
+   {
+    "code": "6.3.1.3",
+    "text": "use the command for entering data from the keyboard"
+   },
+   {
+    "code": "6.3.1.4",
+    "text": "use string formatting tools (f-strings) to output messages that combine text and variables"
+   }
+  ],
+  "hours": 1,
+  "dates": "22.02–26.02",
+  "note": ""
+ },
+ {
+  "grade": 6,
+  "term": 3,
+  "week": 8,
+  "lesson": 24,
+  "section": "Section 3: Programming in Python",
+  "title": "Data Input and Output",
+  "objectives": [
+   {
+    "code": "6.3.1.3",
+    "text": "use the command for entering data from the keyboard"
+   },
+   {
+    "code": "6.3.1.4",
+    "text": "use string formatting tools (f-strings) to output messages that combine text and variables"
+   }
+  ],
+  "hours": 1,
+  "dates": "01.03–05.03",
+  "note": ""
+ },
+ {
+  "grade": 6,
+  "term": 3,
+  "week": 9,
+  "lesson": 25,
+  "section": "Section 3: Programming in Python",
+  "title": "Data Input and Output",
+  "objectives": [
+   {
+    "code": "6.3.1.3",
+    "text": "use the command for entering data from the keyboard"
+   },
+   {
+    "code": "6.3.1.4",
+    "text": "use string formatting tools (f-strings) to output messages that combine text and variables"
+   }
+  ],
+  "hours": 1,
+  "dates": "08.03–12.03",
+  "note": "БЖБ №3"
+ },
+ {
+  "grade": 6,
+  "term": 3,
+  "week": 10,
+  "lesson": 26,
+  "section": "Section 3: Programming in Python",
+  "title": "Data Input and Output",
+  "objectives": [
+   {
+    "code": "6.3.1.3",
+    "text": "use the command for entering data from the keyboard"
+   },
+   {
+    "code": "6.3.1.4",
+    "text": "use string formatting tools (f-strings) to output messages that combine text and variables"
+   }
+  ],
+  "hours": 1,
+  "dates": "15.03–19.03",
+  "note": ""
+ },
+ {
+  "grade": 7,
+  "term": 3,
+  "week": 1,
+  "lesson": 17,
+  "section": "Section 3: Programming in Python",
+  "title": "Programming Branching Algorithms",
+  "objectives": [
+   {
+    "code": "7.3.1.1",
+    "text": "use the conditional structures if, if + else and if + elif + else according to the given problem"
+   },
+   {
+    "code": "7.3.1.2",
+    "text": "use compound conditions with logical operators (and, or, not)"
+   }
+  ],
+  "hours": 1,
+  "dates": "11.01–15.01",
+  "note": ""
+ },
+ {
+  "grade": 7,
+  "term": 3,
+  "week": 2,
+  "lesson": 18,
+  "section": "Section 3: Programming in Python",
+  "title": "Programming Branching Algorithms",
+  "objectives": [
+   {
+    "code": "7.3.1.1",
+    "text": "use the conditional structures if, if + else and if + elif + else according to the given problem"
+   },
+   {
+    "code": "7.3.1.2",
+    "text": "use compound conditions with logical operators (and, or, not)"
+   }
+  ],
+  "hours": 1,
+  "dates": "18.01–22.01",
+  "note": ""
+ },
+ {
+  "grade": 7,
+  "term": 3,
+  "week": 3,
+  "lesson": 19,
+  "section": "Section 3: Programming in Python",
+  "title": "Programming Branching Algorithms",
+  "objectives": [
+   {
+    "code": "7.3.1.1",
+    "text": "use the conditional structures if, if + else and if + elif + else according to the given problem"
+   },
+   {
+    "code": "7.3.1.2",
+    "text": "use compound conditions with logical operators (and, or, not)"
+   }
+  ],
+  "hours": 1,
+  "dates": "25.01–29.01",
+  "note": ""
+ },
+ {
+  "grade": 7,
+  "term": 3,
+  "week": 4,
+  "lesson": 20,
+  "section": "Section 3: Programming in Python",
+  "title": "Function Libraries",
+  "objectives": [
+   {
+    "code": "7.3.1.3",
+    "text": "call functions (len(), round(), max(), min(), random()) in program code"
+   }
+  ],
+  "hours": 1,
+  "dates": "01.02–05.02",
+  "note": ""
+ },
+ {
+  "grade": 7,
+  "term": 3,
+  "week": 5,
+  "lesson": 21,
+  "section": "Section 3: Programming in Python",
+  "title": "Function Libraries",
+  "objectives": [
+   {
+    "code": "7.3.1.3",
+    "text": "call functions (len(), round(), max(), min(), random()) in program code"
+   }
+  ],
+  "hours": 1,
+  "dates": "08.02–12.02",
+  "note": ""
+ },
+ {
+  "grade": 7,
+  "term": 3,
+  "week": 6,
+  "lesson": 22,
+  "section": "Section 3: Programming in Python",
+  "title": "Function Libraries",
+  "objectives": [
+   {
+    "code": "7.3.1.3",
+    "text": "call functions (len(), round(), max(), min(), random()) in program code"
+   }
+  ],
+  "hours": 1,
+  "dates": "15.02–19.02",
+  "note": ""
+ },
+ {
+  "grade": 7,
+  "term": 3,
+  "week": 7,
+  "lesson": 23,
+  "section": "Section 3: Programming in Python",
+  "title": "Defining Functions",
+  "objectives": [
+   {
+    "code": "7.3.1.4",
+    "text": "create a function that returns a value when the program code is executed"
+   }
+  ],
+  "hours": 1,
+  "dates": "22.02–26.02",
+  "note": ""
+ },
+ {
+  "grade": 7,
+  "term": 3,
+  "week": 8,
+  "lesson": 24,
+  "section": "Section 3: Programming in Python",
+  "title": "Defining Functions",
+  "objectives": [
+   {
+    "code": "7.3.1.4",
+    "text": "create a function that returns a value when the program code is executed"
+   }
+  ],
+  "hours": 1,
+  "dates": "01.03–05.03",
+  "note": ""
+ },
+ {
+  "grade": 7,
+  "term": 3,
+  "week": 9,
+  "lesson": 25,
+  "section": "Section 3: Programming in Python",
+  "title": "Decision-Making Systems",
+  "objectives": [
+   {
+    "code": "7.3.3.1",
+    "text": "explain that knowledge is represented as rules or models and model a simple decision-making system based on conditions and data"
+   },
+   {
+    "code": "7.4.2.1",
+    "text": "identify and assess the risks of AI-generated code before using it"
+   }
+  ],
+  "hours": 1,
+  "dates": "08.03–12.03",
+  "note": "БЖБ №3"
+ },
+ {
+  "grade": 7,
+  "term": 3,
+  "week": 10,
+  "lesson": 26,
+  "section": "Section 3: Programming in Python",
+  "title": "Decision-Making Systems",
+  "objectives": [
+   {
+    "code": "7.3.3.1",
+    "text": "explain that knowledge is represented as rules or models and model a simple decision-making system based on conditions and data"
+   },
+   {
+    "code": "7.4.2.1",
+    "text": "identify and assess the risks of AI-generated code before using it"
+   }
+  ],
+  "hours": 1,
+  "dates": "15.03–19.03",
+  "note": ""
+ },
+ {
+  "grade": 8,
+  "term": 3,
+  "week": 1,
+  "lesson": 17,
+  "section": "Section 3: Programming in Python",
+  "title": "Working with Files",
+  "objectives": [
+   {
+    "code": "8.3.1.1",
+    "text": "work with files in Python (opening and closing, reading and writing, the join() and split() methods, the map() function)"
+   }
+  ],
+  "hours": 1,
+  "dates": "11.01–15.01",
+  "note": ""
+ },
+ {
+  "grade": 8,
+  "term": 3,
+  "week": 2,
+  "lesson": 18,
+  "section": "Section 3: Programming in Python",
+  "title": "Working with Files",
+  "objectives": [
+   {
+    "code": "8.3.1.1",
+    "text": "work with files in Python (opening and closing, reading and writing, the join() and split() methods, the map() function)"
+   }
+  ],
+  "hours": 1,
+  "dates": "18.01–22.01",
+  "note": ""
+ },
+ {
+  "grade": 8,
+  "term": 3,
+  "week": 3,
+  "lesson": 19,
+  "section": "Section 3: Programming in Python",
+  "title": "For Loop",
+  "objectives": [
+   {
+    "code": "8.3.1.2",
+    "text": "use the for loop with the in keyword and the range() function to solve problems"
+   }
+  ],
+  "hours": 1,
+  "dates": "25.01–29.01",
+  "note": ""
+ },
+ {
+  "grade": 8,
+  "term": 3,
+  "week": 4,
+  "lesson": 20,
+  "section": "Section 3: Programming in Python",
+  "title": "For Loop",
+  "objectives": [
+   {
+    "code": "8.3.1.2",
+    "text": "use the for loop with the in keyword and the range() function to solve problems"
+   }
+  ],
+  "hours": 1,
+  "dates": "01.02–05.02",
+  "note": ""
+ },
+ {
+  "grade": 8,
+  "term": 3,
+  "week": 5,
+  "lesson": 21,
+  "section": "Section 3: Programming in Python",
+  "title": "While Loop",
+  "objectives": [
+   {
+    "code": "8.3.1.3",
+    "text": "use the while loop to solve problems"
+   }
+  ],
+  "hours": 1,
+  "dates": "08.02–12.02",
+  "note": ""
+ },
+ {
+  "grade": 8,
+  "term": 3,
+  "week": 6,
+  "lesson": 22,
+  "section": "Section 3: Programming in Python",
+  "title": "While Loop",
+  "objectives": [
+   {
+    "code": "8.3.1.3",
+    "text": "use the while loop to solve problems"
+   }
+  ],
+  "hours": 1,
+  "dates": "15.02–19.02",
+  "note": ""
+ },
+ {
+  "grade": 8,
+  "term": 3,
+  "week": 7,
+  "lesson": 23,
+  "section": "Section 3: Programming in Python",
+  "title": "Loop Control",
+  "objectives": [
+   {
+    "code": "8.3.1.4",
+    "text": "use loop control statements (continue, break, else) to solve problems"
+   },
+   {
+    "code": "8.3.1.5",
+    "text": "trace an algorithm"
+   }
+  ],
+  "hours": 1,
+  "dates": "22.02–26.02",
+  "note": ""
+ },
+ {
+  "grade": 8,
+  "term": 3,
+  "week": 8,
+  "lesson": 24,
+  "section": "Section 3: Programming in Python",
+  "title": "Nested Loops",
+  "objectives": [
+   {
+    "code": "8.3.1.2",
+    "text": "use the for loop with the in keyword and the range() function to solve problems"
+   },
+   {
+    "code": "8.3.1.3",
+    "text": "use the while loop to solve problems"
+   }
+  ],
+  "hours": 1,
+  "dates": "01.03–05.03",
+  "note": ""
+ },
+ {
+  "grade": 8,
+  "term": 3,
+  "week": 9,
+  "lesson": 25,
+  "section": "Section 3: Programming in Python",
+  "title": "Nested Loops",
+  "objectives": [
+   {
+    "code": "8.3.1.2",
+    "text": "use the for loop with the in keyword and the range() function to solve problems"
+   },
+   {
+    "code": "8.3.1.3",
+    "text": "use the while loop to solve problems"
+   }
+  ],
+  "hours": 1,
+  "dates": "08.03–12.03",
+  "note": "БЖБ №3"
+ },
+ {
+  "grade": 8,
+  "term": 3,
+  "week": 10,
+  "lesson": 26,
+  "section": "Section 3: Programming in Python",
+  "title": "Data-Driven Modelling of Predictive Problems",
+  "objectives": [
+   {
+    "code": "8.3.3.2",
+    "text": "prepare a small data set and explain, using an example, how data are used to make predictions"
+   }
+  ],
+  "hours": 1,
+  "dates": "15.03–19.03",
+  "note": ""
+ },
+ {
+  "grade": 9,
+  "term": 3,
+  "week": 1,
+  "lesson": 17,
+  "section": "Section 3: Programming in Python",
+  "title": "String Processing",
+  "objectives": [
+   {
+    "code": "9.3.1.1",
+    "text": "use methods for working with the string data type (.find(), .rfind(), .count(), .replace())"
+   },
+   {
+    "code": "9.3.1.2",
+    "text": "extract data slices according to given conditions and parameters"
+   }
+  ],
+  "hours": 1,
+  "dates": "11.01–15.01",
+  "note": ""
+ },
+ {
+  "grade": 9,
+  "term": 3,
+  "week": 2,
+  "lesson": 18,
+  "section": "Section 3: Programming in Python",
+  "title": "String Processing",
+  "objectives": [
+   {
+    "code": "9.3.1.1",
+    "text": "use methods for working with the string data type (.find(), .rfind(), .count(), .replace())"
+   },
+   {
+    "code": "9.3.1.2",
+    "text": "extract data slices according to given conditions and parameters"
+   }
+  ],
+  "hours": 1,
+  "dates": "18.01–22.01",
+  "note": ""
+ },
+ {
+  "grade": 9,
+  "term": 3,
+  "week": 3,
+  "lesson": 19,
+  "section": "Section 3: Programming in Python",
+  "title": "String Processing",
+  "objectives": [
+   {
+    "code": "9.3.1.1",
+    "text": "use methods for working with the string data type (.find(), .rfind(), .count(), .replace())"
+   },
+   {
+    "code": "9.3.1.2",
+    "text": "extract data slices according to given conditions and parameters"
+   }
+  ],
+  "hours": 1,
+  "dates": "25.01–29.01",
+  "note": ""
+ },
+ {
+  "grade": 9,
+  "term": 3,
+  "week": 4,
+  "lesson": 20,
+  "section": "Section 3: Programming in Python",
+  "title": "Lists",
+  "objectives": [
+   {
+    "code": "9.3.1.3",
+    "text": "declare a list in program code"
+   },
+   {
+    "code": "9.3.1.4",
+    "text": "use the sorted() function and the .sort() method to sort a list"
+   },
+   {
+    "code": "9.3.1.2",
+    "text": "extract data slices according to given conditions and parameters"
+   }
+  ],
+  "hours": 1,
+  "dates": "01.02–05.02",
+  "note": ""
+ },
+ {
+  "grade": 9,
+  "term": 3,
+  "week": 5,
+  "lesson": 21,
+  "section": "Section 3: Programming in Python",
+  "title": "Lists",
+  "objectives": [
+   {
+    "code": "9.3.1.3",
+    "text": "declare a list in program code"
+   },
+   {
+    "code": "9.3.1.4",
+    "text": "use the sorted() function and the .sort() method to sort a list"
+   },
+   {
+    "code": "9.3.1.2",
+    "text": "extract data slices according to given conditions and parameters"
+   }
+  ],
+  "hours": 1,
+  "dates": "08.02–12.02",
+  "note": ""
+ },
+ {
+  "grade": 9,
+  "term": 3,
+  "week": 6,
+  "lesson": 22,
+  "section": "Section 3: Programming in Python",
+  "title": "Lists",
+  "objectives": [
+   {
+    "code": "9.3.1.3",
+    "text": "declare a list in program code"
+   },
+   {
+    "code": "9.3.1.4",
+    "text": "use the sorted() function and the .sort() method to sort a list"
+   },
+   {
+    "code": "9.3.1.2",
+    "text": "extract data slices according to given conditions and parameters"
+   }
+  ],
+  "hours": 1,
+  "dates": "15.02–19.02",
+  "note": ""
+ },
+ {
+  "grade": 9,
+  "term": 3,
+  "week": 7,
+  "lesson": 23,
+  "section": "Section 3: Programming in Python",
+  "title": "Lists",
+  "objectives": [
+   {
+    "code": "9.3.1.3",
+    "text": "declare a list in program code"
+   },
+   {
+    "code": "9.3.1.4",
+    "text": "use the sorted() function and the .sort() method to sort a list"
+   },
+   {
+    "code": "9.3.1.2",
+    "text": "extract data slices according to given conditions and parameters"
+   }
+  ],
+  "hours": 1,
+  "dates": "22.02–26.02",
+  "note": ""
+ },
+ {
+  "grade": 9,
+  "term": 3,
+  "week": 8,
+  "lesson": 24,
+  "section": "Section 3: Programming in Python",
+  "title": "Tuples",
+  "objectives": [
+   {
+    "code": "9.3.1.5",
+    "text": "create tuples in program code"
+   },
+   {
+    "code": "9.3.1.2",
+    "text": "extract data slices according to given conditions and parameters"
+   }
+  ],
+  "hours": 1,
+  "dates": "01.03–05.03",
+  "note": ""
+ },
+ {
+  "grade": 9,
+  "term": 3,
+  "week": 9,
+  "lesson": 25,
+  "section": "Section 3: Programming in Python",
+  "title": "Tuples",
+  "objectives": [
+   {
+    "code": "9.3.1.5",
+    "text": "create tuples in program code"
+   },
+   {
+    "code": "9.3.1.2",
+    "text": "extract data slices according to given conditions and parameters"
+   }
+  ],
+  "hours": 1,
+  "dates": "08.03–12.03",
+  "note": "БЖБ №3"
+ },
+ {
+  "grade": 9,
+  "term": 3,
+  "week": 10,
+  "lesson": 26,
+  "section": "Section 3: Programming in Python",
+  "title": "Tuples",
+  "objectives": [
+   {
+    "code": "9.3.1.5",
+    "text": "create tuples in program code"
+   },
+   {
+    "code": "9.3.1.2",
+    "text": "extract data slices according to given conditions and parameters"
+   }
+  ],
+  "hours": 1,
+  "dates": "15.03–19.03",
+  "note": ""
+ }
+]
