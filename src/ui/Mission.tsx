@@ -3,6 +3,7 @@ import { L, tr } from '../lib/i18n';
 import { hash } from '../lib/algo';
 import { pyCheck, Stopped, type CheckRes } from '../lib/py';
 import { hintFor, reqText } from '../lib/tutor';
+import { siteCheck, siteGoals, siteOn, siteSimple } from '../lib/site';
 import type { Lesson, Mission } from '../content';
 import { Bins, Ic, Snip, Sorter, scramble } from './kit';
 import { CodeLab, ErrBox, PyStatus, TurtleCanvas } from './CodeLab';
@@ -22,6 +23,9 @@ export function TestReport({ r, open }: { r: CheckRes; open?: boolean }) {
     {draw && <p className="note warn">{tr('Сурет үлгіден өзгеше. Сызық ұзындығын, түсін, қалыңдығын және бояуды салыстыр.', 'Рисунок отличается от образца. Сравни длину линий, цвета, толщину и заливку.', 'The drawing is different from the model. Compare line lengths, colours, width and fill.')}</p>}</div>;
 }
 const useTarget = (m: Mission) => { const [c, set] = useState<any[] | null>(null); const need = /turtle/.test(m.sol) && m.kind !== 'open'; useEffect(() => { let on = true; if (need) pyCheck(m.sol, { ...m, req: undefined }).then(r => on && set(r.tests[0].cmds ?? [])).catch(() => {}); return () => { on = false; }; }, [m]); return c; };
+/** Goals beside the scene: one per test, then what the code has to use. */
+export const goalsOf = (m: { in?: string[]; req?: string[]; sol?: string; kind?: string }) => [...(m.in?.length ? m.in.map((x, i) => (x ? `${i + 1}. ${tr('Дерек', 'Данные', 'Input')}: ${x.split('|').join(', ')}` : `${i + 1}. ${tr('Нәтиже дұрыс', 'Результат верный', 'The result is right')}`)) : [/turtle/.test(m.sol ?? '') ? tr('Сурет дұрыс шықты', 'Рисунок верный', 'The drawing is right') : tr('Нәтиже дұрыс', 'Результат верный', 'The result is right')])];
+export const noteOf = (r: CheckRes) => (r.missing.length ? `${tr('Кодта әлі жоқ', 'В коде пока нет', 'Still missing')}: ${r.missing.map(reqText).join(', ')}` : undefined);
 export interface MRes { ok: boolean; tries: number; hints: number; code: string }
 /** One mission of any kind. `once` = a single answer with no feedback (diagnostic and summative work). */
 export function MissionView({ m, le, start, onTry, once, hintsOn = true, onCode }: { m: Mission; le: Lesson; start?: string; onTry: (r: MRes) => void; once?: boolean; hintsOn?: boolean; onCode?: (c: string) => void }) {
@@ -31,15 +35,15 @@ export function MissionView({ m, le, start, onTry, once, hintsOn = true, onCode 
   const [gaps, setGaps] = useState<string[]>(() => parts.filter((_, i) => i % 2).map(() => '')), [bins, setBins] = useState<(number | null)[]>(() => (m.items ?? []).map(() => null));
   const begin = m.kind === 'debug' ? m.bug! : isT ? 'from turtle import *\n\n' : m.kind === 'open' ? `# ${tr('Осы жерге кодыңды жаз', 'Пиши код здесь', 'Write your code here')}\n` : '';
   const [code, setCode] = useState(start || begin), [r, setR] = useState<CheckRes | null>(null), [ok, setOk] = useState<boolean | null>(null), [busy, setBusy] = useState(false), [tries, setT] = useState(0), [hints, setH] = useState(0), [msg, setMsg] = useState(''), [done, fin] = useState(false), target = useTarget(m);
-  useEffect(() => { onCode?.(code); }, [code]);
+  useEffect(() => { onCode?.(code); }, [code]); useEffect(() => { if (once || !siteOn()) return; siteGoals(goalsOf(m)); return () => siteGoals([]); }, [m]);
   const report = (good: boolean, src: string) => { const t = tries + 1; setT(t); setOk(good); if (once) fin(true); onTry({ ok: good, tries: t, hints, code: src }); };
   const src = m.kind === 'order' ? ord.map(x => x.s).join('\n') : m.kind === 'gap' ? parts.map((p, i) => (i % 2 ? gaps[(i - 1) / 2] : p)).join('') : code;
   const check = async () => {
     setMsg('');
-    if (m.steps) return report(ord.every((x, i) => x.s === lines[i]), src);
-    if (m.kind === 'sort') return report(m.items!.every((it, i) => bins[i] === it[1]), JSON.stringify(bins));
+    if (m.steps) { const good = ord.every((x, i) => x.s === lines[i]); if (!once) siteSimple(good); return report(good, src); }
+    if (m.kind === 'sort') { const good = m.items!.every((it, i) => bins[i] === it[1]); if (!once) siteSimple(good); return report(good, JSON.stringify(bins)); }
     setBusy(true);
-    try { const x = await pyCheck(src, m); setR(once ? null : x); report(x.ok, src); } catch (e) { setMsg(e instanceof Stopped ? tr('Тексеру тоқтатылды: бағдарлама тым ұзақ жұмыс істеді.', 'Проверка остановлена: программа работала слишком долго.', 'Checking stopped: the program ran too long.') : String((e as Error).message)); }
+    try { const x = await pyCheck(src, m); setR(once ? null : x); report(x.ok, src); if (!once) await siteCheck(src, x, m.files, isT, noteOf(x)); } catch (e) { setMsg(e instanceof Stopped ? tr('Тексеру тоқтатылды: бағдарлама тым ұзақ жұмыс істеді.', 'Проверка остановлена: программа работала слишком долго.', 'Checking stopped: the program ran too long.') : String((e as Error).message)); }
     setBusy(false);
   };
   const ed = m.kind === 'code' || m.kind === 'debug' || m.kind === 'open', wrongStep = m.steps && ok === false ? ord.findIndex((x, i) => x.s !== lines[i]) : undefined;

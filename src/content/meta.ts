@@ -174,7 +174,7 @@ export const BADGES: { id: string; name: T; how: T }[] = [
   { id: 'debug', name: t('Қате аулаушы', 'Охотник за ошибками', 'Bug hunter'), how: t('5 код қатесін түзет', 'Исправь 5 программ', 'Fix 5 programs') },
   { id: 'solo', name: t('Өз күшіммен', 'Своими силами', 'On my own'), how: t('5 миссияны кеңессіз орында', 'Выполни 5 миссий без подсказок', 'Finish 5 missions with no hints') },
   { id: 'retry', name: t('Қайсар', 'Упорство', 'Persistence'), how: t('3 немесе одан көп әрекеттен кейін миссияны орында', 'Выполни миссию после 3 и более попыток', 'Finish a mission after 3 or more tries') },
-  { id: 'gamer', name: t('Зертхана шебері', 'Мастер лабораторий', 'Lab master'), how: t('9 ойынның бәрінен өт', 'Пройди все 9 игр', 'Win all 9 games') },
+  { id: 'gamer', name: t('Алаң шебері', 'Мастер стройки', 'Site master'), how: t('9 ойынның бәрінен өт', 'Выиграй все 9 игр на стройках', 'Win all 9 site games') },
   { id: 'writer', name: t('Ойлы инженер', 'Вдумчивый инженер', 'Thoughtful engineer'), how: t('5 рефлексия жаз', 'Напиши 5 рефлексий', 'Write 5 reflections') },
   { id: 'master', name: t('Шебер деңгейі', 'Уровень «Мастер»', 'Master level'), how: t('5-деңгейдегі миссияны орында', 'Выполни миссию 5 уровня', 'Finish a level 5 mission') },
   { id: 'expo', name: t('Көрме қатысушысы', 'Участник выставки', 'Exhibitor'), how: t('Қорытынды жобаны көрмеге жібер', 'Отправь итоговый проект на выставку', 'Send your final project to the exhibition') },

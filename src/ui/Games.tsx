@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { L, tr } from '../lib/i18n';
-import { actMe, award, bumpWeek, checkBadges, me, saveMistake, XP } from '../lib/store';
+import { actMe, award, bumpWeek, checkBadges, saveMistake, XP } from '../lib/store';
 import { pyRun, type RunRes } from '../lib/py';
 import { shuffle, type Flow } from '../lib/algo';
-import { LESSONS, type Quiz } from '../content';
-import { GAMES, lockCode, MAZES, ROBOT, simulate, TRAFFIC, walkMaze, type Rule, type Tick, type TV, type World } from '../content/games';
+import { LESSONS, type Grade, type Quiz } from '../content';
+import { lockCode, MAZES, ROBOT, simulate, TRAFFIC, walkMaze, type Rule, type Tick, type TV, type World } from '../content/games';
 import { Ic, QuizQ, Snip } from './kit';
 import { CodeLab, PyStatus } from './CodeLab';
 import { FlowEdit, FlowTask, LintList } from './Flow';
@@ -17,10 +17,8 @@ const Win = ({ t, next }: { t?: string; next?: () => void }) => <div className="
 const Levels = ({ n, of, set }: { n: number; of: number; set: (i: number) => void }) => <div className="row" role="group" aria-label={tr('Деңгейлер', 'Уровни', 'Levels')}>{Array.from({ length: of }, (_, i) => <button key={i} className={'b s' + (i === n ? ' on' : '')} aria-pressed={i === n} onClick={() => set(i)}>{i + 1}</button>)}</div>;
 const Robot = ({ d }: { d: number }) => <svg viewBox="0 0 40 40" style={{ rotate: `${d * 90}deg` }}><rect x="6" y="7" width="24" height="26" rx="8" fill="#5b35e0" /><rect x="9" y="2" width="14" height="6" rx="3" fill="#1a1147" /><rect x="9" y="32" width="14" height="6" rx="3" fill="#1a1147" /><circle cx="25" cy="14" r="4" fill="#2fe0c9" /><circle cx="25" cy="26" r="4" fill="#2fe0c9" /><path d="M32 14l7 6l-7 6z" fill="#ffc14d" /></svg>;
 
-export function GamePage({ id }: { id: string }) {
-  const G = GAMES.find(g => g.id === id) ?? GAMES[0], C = { maze: Maze, pseudo: Pseudo, flow: FlowGame, debug: Debug, predict: Predict, robot: RobotGame, escape: Escape, traffic: Traffic, data: DataGame }[G.id]!;
-  return <div className="col" style={{ gap: 18 }}><header className="col" style={{ gap: 6 }}><a className="b s q" style={{ justifySelf: 'start' }} href="#games"><Ic n="left" />{tr('Ойындар', 'Игры', 'Games')}</a><h1>{L(G.name)}</h1><p className="mut">{L(G.about)}</p></header><section className="card"><C /></section></div>;
-}
+export interface GP { g: Grade; w: number }
+export function GameBox({ id, ...p }: GP & { id: string }) { const C = ({ maze: Maze, pseudo: Pseudo, flow: FlowGame, debug: Debug, predict: Predict, robot: RobotGame, escape: Escape, traffic: Traffic, data: DataGame } as Record<string, (p: GP) => React.ReactNode>)[id]; return <div className="col gamebox"><C {...p} /></div>; }
 function Maze() {
   const [n, set] = useState(0), M = MAZES[n], [prog, setP] = useState(''), [rep, setRep] = useState(1), [run, setRun] = useState<ReturnType<typeof walkMaze> | null>(null), [i, setI] = useState(0);
   const go = (k: number) => { set(k); setP(''); setRep(1); setRun(null); setI(0); }, p = run?.path[i] ?? { x: 0, y: 0, d: 0, i: -1 }, end = run && i === run.path.length - 1;
@@ -35,19 +33,20 @@ function Maze() {
         <div className="row"><button className="b p" disabled={!prog || (!!run && !end)} onClick={() => { setI(0); setRun(walkMaze(M.map, prog, M.rep ? rep : 1)); }}><Ic n="play" />{tr('Іске қосу', 'Запустить', 'Run')}</button><button className="b" onClick={() => go(n)}>{tr('Тазалау', 'Очистить', 'Clear')}</button></div>
         {end && (run.ok ? <Win next={n < MAZES.length - 1 ? () => go(n + 1) : undefined} /> : <p className="note bad" role="status">{run.crash ? tr('Робот қабырғаға тірелді.', 'Робот упёрся в стену.', 'The robot hit a wall.') : tr('Робот шығуға жетпеді.', 'Робот не дошёл до выхода.', 'The robot did not reach the exit.')}</p>)}</div></div></>;
 }
-const useRound = () => { const g = me()!.grade, [k, set] = useState(() => Math.floor(Math.random() * 10)); return { g, k, le: LESSONS[g][k], next: () => set((k + 1 + Math.floor(Math.random() * 8)) % 10) }; };
-function Pseudo() { const r = useRound(), [ok, set] = useState(false); return <><PseudoStage key={r.k} le={r.le} save={v => { set(true); win('pseudo', Math.round(v * 100), r.k); }} />{ok && <Win next={() => { set(false); r.next(); }} />}</>; }
-function FlowGame() {
-  const r = useRound(), [ok, set] = useState(false), [free, setFree] = useState(false), [f, setF] = useState<Flow>({ nodes: [{ id: 's', t: 'start', x: tr('БАСЫ', 'НАЧАЛО', 'START') }, { id: 'e', t: 'end', x: tr('СОҢЫ', 'КОНЕЦ', 'END') }], edges: [] }), [chk, setC] = useState(false);
+/** Rounds use only the lessons up to this building, so nothing appears before it is taught. */
+const useRound = ({ g, w }: GP) => { const [k, set] = useState(() => Math.floor(Math.random() * w)); return { g, k, le: LESSONS[g][k], next: () => set((k + 1 + Math.floor(Math.random() * Math.max(1, w - 1))) % w) }; };
+function Pseudo(p: GP) { const r = useRound(p), [ok, set] = useState(false); return <><PseudoStage key={r.k} le={r.le} save={v => { set(true); win('pseudo', Math.round(v * 100), r.k); }} />{ok && <Win next={() => { set(false); r.next(); }} />}</>; }
+function FlowGame(p: GP) {
+  const r = useRound(p), [ok, set] = useState(false), [free, setFree] = useState(false), [f, setF] = useState<Flow>({ nodes: [{ id: 's', t: 'start', x: tr('БАСЫ', 'НАЧАЛО', 'START') }, { id: 'e', t: 'end', x: tr('СОҢЫ', 'КОНЕЦ', 'END') }], edges: [] }), [chk, setC] = useState(false);
   return <><div className="row"><button className={'b s' + (free ? '' : ' on')} onClick={() => setFree(false)}>{tr('Тапсырма', 'Задание', 'Challenge')}</button><button className={'b s' + (free ? ' on' : '')} onClick={() => setFree(true)}>{tr('Еркін құрастыру', 'Свободная схема', 'Free building')}</button></div>
     {free ? <><FlowEdit flow={f} set={x => { setF(x); setC(false); }} free /><button className="b p" style={{ justifySelf: 'start' }} onClick={() => setC(true)}>{tr('Құрылымын тексеру', 'Проверить структуру', 'Check the structure')}</button>{chk && <LintList f={f} />}</> : <><FlowTask key={r.k} algo={r.le.algo} onDone={n => { set(true); win('flow', Math.max(10, 110 - n * 10), r.k); }} />{ok && <Win next={() => { set(false); r.next(); }} />}</>}</>;
 }
-function Debug() {
-  const g = me()!.grade, all = useMemo(() => shuffle(LESSONS[g].flatMap((l, w) => l.ms.map((m, n) => ({ m, n, w, l })).filter(x => x.m.kind === 'debug'))), [g]), [i, set] = useState(0), [ok, setOk] = useState(false), x = all[i % all.length];
+function Debug({ g, w: upTo }: GP) {
+  const all = useMemo(() => shuffle(LESSONS[g].slice(0, upTo).flatMap((l, w) => l.ms.map((m, n) => ({ m, n, w, l })).filter(x => x.m.kind === 'debug'))), [g]), [i, set] = useState(0), [ok, setOk] = useState(false), x = all[i % all.length];
   return <><p className="mut">{tr('Алдымен іске қосып, қатені көр. Сосын бір-бірден түзет.', 'Сначала запусти и посмотри на ошибку. Затем исправляй по одной.', 'Run it first and look at the error. Then fix one thing at a time.')}</p><MissionView key={i} m={x.m} le={x.l} onTry={r => { if (r.ok && !ok) { setOk(true); win('debug', Math.max(10, 110 - r.tries * 10), x.w); } }} /><div className="row">{ok ? <Win next={() => { setOk(false); set(i + 1); }} /> : <button className="b" onClick={() => set(i + 1)}>{tr('Басқа бағдарлама', 'Другая программа', 'Another program')}</button>}</div></>;
 }
-function Predict() {
-  const g = me()!.grade, pool = useMemo(() => shuffle([g, ...(g > 5 ? [g - 1] : [])].flatMap(k => LESSONS[k].flatMap((l, w) => l.quiz.map((q, n) => ({ q, n, w: w + 1, g: k })).filter(x => x.q.code)))).slice(0, 8), [g]), [round, setR] = useState(0), [i, set] = useState(0), [score, setS] = useState(0), [ans, setA] = useState(false), x = pool[(i + round * 3) % pool.length], N = Math.min(6, pool.length);
+function Predict({ g, w: upTo }: GP) {
+  const pool = useMemo(() => shuffle([g, ...(g > 5 ? [g - 1] : [])].flatMap(k => LESSONS[k].slice(0, k === g ? upTo : 10).flatMap((l, w) => l.quiz.map((q, n) => ({ q, n, w: w + 1, g: k })).filter(x => x.q.code)))).slice(0, 8), [g]), [round, setR] = useState(0), [i, set] = useState(0), [score, setS] = useState(0), [ans, setA] = useState(false), x = pool[(i + round * 3) % pool.length], N = Math.min(6, pool.length);
   if (i >= N) return <><p className="big">{score} / {N}</p><p>{score >= N * .7 ? tr('Кодты жақсы оқисың!', 'Ты хорошо читаешь код!', 'You read code well!') : tr('«Қадамдап» режимі айнымалыларды бақылауға көмектеседі.', 'Режим «По шагам» поможет следить за переменными.', 'Step mode helps you follow the variables.')}</p><button className="b p" style={{ justifySelf: 'start' }} onClick={() => { set(0); setS(0); setR(round + 1); setA(false); }}>{tr('Қайта ойнау', 'Сыграть ещё', 'Play again')}</button></>;
   return <><span className="mut">{i + 1} / {N}</span><QuizQ key={`${i}-${round}`} q={x.q} seed={round} onDone={ok => { setA(true); if (ok) setS(score + 1); actMe(s => saveMistake(s, 'quiz', x.g, x.w, x.n, ok)); }} />{ans && <button className="b p" style={{ justifySelf: 'start' }} onClick={() => { if (i === N - 1 && score >= N * .7) win('predict', Math.round(score / N * 100), 'round'); setA(false); set(i + 1); }}>{tr('Әрі қарай', 'Дальше', 'Next')}<Ic n="right" /></button>}</>;
 }
@@ -67,8 +66,8 @@ function RobotGame() {
     <CodeLab key={n} start={R.start} code={code} onChange={setCode} world={wd} turtle={false} onRun={check} />
     {st === 'ok' && f >= frames.length - 1 && <Win next={n < ROBOT.length - 1 ? () => go(n + 1) : undefined} />}{st === 'no' && !res?.err && f >= frames.length - 1 && <p className="note warn" role="status">{tr('Робот тоқтады, бірақ қоймада бөлшек қалды.', 'Робот остановился, но на складе остались детали.', 'The robot stopped, but parts are still in the store.')}</p>}</>;
 }
-function Escape() {
-  const g = me()!.grade, make = () => { const r = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1)); return shuffle([0, 1, 2, 3]).map(n => lockCode(g, n, r)); }, [locks, setL] = useState(make), [ans, setAns] = useState<string[] | null>(null), [i, set] = useState(0), [v, setV] = useState(''), [bad, setB] = useState(0);
+function Escape({ g }: GP) {
+  const make = () => { const r = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1)); return shuffle([0, 1, 2, 3]).map(n => lockCode(g, n, r)); }, [locks, setL] = useState(make), [ans, setAns] = useState<string[] | null>(null), [i, set] = useState(0), [v, setV] = useState(''), [bad, setB] = useState(0);
   useEffect(() => { let on = true; setAns(null); Promise.all(locks.map(c => pyRun(c))).then(r => on && setAns(r.map(x => x.plain.trim()))).catch(() => {}); return () => { on = false; }; }, [locks]);
   const again = () => { setL(make()); set(0); setV(''); setB(0); };
   return <><div className="row" aria-hidden="true">{locks.map((_, k) => <svg key={k} viewBox="0 0 60 76" width="60"><path d={k < i ? 'M16 32V20a14 14 0 0 1 27-5' : 'M16 32V22a14 14 0 0 1 28 0v10'} fill="none" stroke={k < i ? '#0a9a66' : '#8f87bd'} strokeWidth="7" /><rect x="6" y="30" width="48" height="42" rx="9" fill={k < i ? '#19b981' : k === i ? '#5b35e0' : '#a9a2d3'} /><circle cx="30" cy="47" r="5" fill="#fff" /><path d="M30 48v12" stroke="#fff" strokeWidth="4" strokeLinecap="round" /></svg>)}</div>
@@ -101,9 +100,5 @@ function DataGame() {
     {st === 2 && <label className="f" style={{ maxWidth: 320 }}>{tr('Күн сайынғы өсім тұрақты. 9-күні қанша адам келеді?', 'Прирост каждый день одинаков. Сколько придёт на 9-й день?', 'Growth per day is constant. How many visitors on day 9?')}<input inputMode="numeric" value={fc} onChange={e => setF(e.target.value)} /></label>}
     {st < 3 ? <button className="b p" style={{ justifySelf: 'start' }} onClick={() => { const ok = st === 0 ? D.rows.every((r, i) => r.bad === pick.includes(i)) : st === 1 ? +a[0] === D.max && a[0] !== '' && +a[1] === D.cnt && a[1] !== '' : +fc === D.next; if (!ok) return fail(); setM(''); setSt(st + 1); if (st === 2) win('data', Math.max(10, 100 - bad * 10), 'round'); }}><Ic n="check" />{tr('Тексеру', 'Проверить', 'Check')}</button> : <Win t={tr(`Өсім күніне ${D.step} адам, болжам дұрыс.`, `Прирост ${D.step} в день, прогноз верный.`, `Growth is ${D.step} a day; your forecast is right.`)} next={() => { setD(make()); setSt(0); setP([]); setA(['', '']); setF(''); setB(0); }} />}
     {msg && <p className="note bad" role="status">{tr('Әзірге дұрыс емес. Жазбаларды қайта қара.', 'Пока неверно. Посмотри на записи ещё раз.', 'Not yet. Look at the records again.')}</p>}</>;
-}
-export function GamesPage() {
-  const s = me()!, art: Record<string, [string, string]> = { maze: ['#5b35e0', 'M8 8h32v32H24V24H16v16H8z'], pseudo: ['#0ea5e9', 'M8 10h26M14 20h26M14 30h18M8 40h24'], flow: ['#10b981', 'M16 6h16v10H16zM24 16v8M24 24l12 8l-12 8l-12-8z'], debug: ['#e8505b', 'M16 18a8 10 0 0 1 16 0v10a8 10 0 0 1-16 0zM8 16l8 5M40 16l-8 5M6 28h10M32 28h10M10 40l7-6M38 40l-7-6'], predict: ['#f59e0b', 'M4 24q20-24 40 0q-20 24-40 0zM24 18v12M18 24h12'], robot: ['#7c5cff', 'M12 16h24v18H12zM24 16V8M18 24v2M30 24v2M8 22v8M40 22v8'], escape: ['#0f766e', 'M12 6h24v36H12zM30 24v3M12 42h28'], traffic: ['#334155', 'M16 4h16v40H16zM24 12v1M24 24v1M24 36v1'], data: ['#2563eb', 'M8 10h32v9H8zM8 23h32v9H8zM8 36h32v6H8zM14 14v1M14 27v1'] };
-  return <><h1>{tr('Ойын зертханалары', 'Игровые лаборатории', 'Game labs')}</h1><div className="g3" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,270px),1fr))' }}>{GAMES.map(g => <a key={g.id} href={`#game-${g.id}`} className="card" style={{ color: 'inherit', textDecoration: 'none', padding: 0, overflow: 'hidden', gap: 0 }}><svg viewBox="0 0 240 110" style={{ display: 'block' }} aria-hidden="true"><rect width="240" height="110" fill={art[g.id][0]} /><path d="M0 110L90 0h60L60 110z" fill="#fff" opacity=".12" /><g transform="translate(84 20) scale(1.450)" fill="none" stroke="#fff" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round"><path d={art[g.id][1]} /></g></svg><div className="col" style={{ padding: 16, gap: 6 }}><h3>{L(g.name)}</h3><p className="mut">{L(g.about)}</p>{s.games[g.id]?.wins ? <span className="tag ok" style={{ justifySelf: 'start' }}><Ic n="check" />{tr('Жеңіс', 'Побед', 'Wins')}: {s.games[g.id].wins}</span> : null}</div></a>)}</div></>;
 }
 export type { Quiz };

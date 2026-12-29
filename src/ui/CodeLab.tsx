@@ -9,6 +9,7 @@ import { oneDark } from '@codemirror/theme-one-dark';
 import { tr } from '../lib/i18n';
 import { explainErr } from '../lib/tutor';
 import { onPy, pyRun, pyState, retry, stop, Stopped, warm, type Cmd, type PyErr, type RunRes } from '../lib/py';
+import { siteOn, siteRun, useSite } from '../lib/site';
 import { act, actMe, me, uid, useStore } from '../lib/store';
 import { Ic, Modal } from './kit';
 
@@ -81,17 +82,17 @@ export const lastErr: { code: string; err: PyErr | null } = { code: '', err: nul
 interface P { start: string; code: string; onChange: (s: string) => void; files?: Record<string, string>; turtle?: boolean; onRun?: (r: RunRes) => void; onCheck?: () => void; checking?: boolean; extra?: ReactNode; world?: object; demo?: string; canSave?: boolean }
 /** Editor + console + drawing + variables. Python really runs, in a separate worker. */
 export function CodeLab({ start, code, onChange, files, turtle, onRun, onCheck, checking, extra, world, canSave = true }: P) {
-  const st = usePy(), s = useStore().settings, [res, setRes] = useState<RunRes | null>(null), [ins, setIns] = useState<string[]>([]), [msg, setMsg] = useState(''), [full, setFull] = useState(false), [step, setStep] = useState(-1), [val, setVal] = useState(''), [sv, setSv] = useState<string | null>(null), [run, setRun] = useState(false), seed = useRef(1), inRef = useRef<HTMLInputElement>(null);
+  const st = usePy(), s = useStore().settings, site = useSite(), onSite = siteOn() && !world, [res, setRes] = useState<RunRes | null>(null), [ins, setIns] = useState<string[]>([]), [msg, setMsg] = useState(''), [full, setFull] = useState(false), [step, setStep] = useState(-1), [val, setVal] = useState(''), [sv, setSv] = useState<string | null>(null), [run, setRun] = useState(false), seed = useRef(1), inRef = useRef<HTMLInputElement>(null);
   const isT = turtle ?? /\bturtle\b/.test(code), busy = run || !!checking;
   const go = async (inputs: string[], trace = false) => {
     if (!inputs.length) seed.current = Math.floor(Math.random() * 1e6); setMsg(''); setStep(-1); setRun(true); setIns(inputs);
-    try { const r = await pyRun(code, { inputs, files, seed: seed.current, trace, world }); setRes(r); lastErr.code = code; lastErr.err = r.err; if (trace && r.steps.length) setStep(0); if (!r.need) onRun?.(r); else setTimeout(() => inRef.current?.focus(), 30); }
+    try { const r = await pyRun(code, { inputs, files, seed: seed.current, trace: trace || onSite, world }); setRes(r); if (onSite && !trace && !r.need) siteRun(code, inputs, r, isT); lastErr.code = code; lastErr.err = r.err; if (trace && r.steps.length) setStep(0); if (!r.need) onRun?.(r); else setTimeout(() => inRef.current?.focus(), 30); }
     catch (e) { setRes(null); setMsg(e instanceof Stopped ? (e.why === 'user' ? tr('Бағдарлама тоқтатылды.', 'Программа остановлена.', 'Program stopped.') : tr('Бағдарлама жауап бермеді, сондықтан тоқтатылды.', 'Программа не отвечала и была остановлена.', 'The program did not answer and was stopped.')) : String((e as Error).message)); }
     setRun(false);
   };
   useEffect(() => { if (!full) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') setFull(false); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [full]);
   const cur = res && step >= 0 ? res.steps[step] : null, out = cur ? res!.out.slice(0, cur[2]) : res?.out ?? '', changed = res ? Object.entries(res.files).filter(([k, v]) => files?.[k] !== v) : [];
-  const hl = cur ? { line: cur[0], cls: 'cm-hl' } : res?.err?.line ? { line: res.err.line, cls: 'cm-er' } : null;
+  const hl = cur ? { line: cur[0], cls: 'cm-hl' } : onSite && site.line && site.show?.code === code ? { line: site.line, cls: 'cm-hl' } : res?.err?.line ? { line: res.err.line, cls: 'cm-er' } : null;
   return <div className={'lab' + (full ? ' full' : '')} onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (!busy) go([]); } }}>
     <div className="labbar">
       <button className="b s p" onClick={() => go([])} disabled={busy || st === 'failed'} title="Ctrl+Enter"><Ic n="play" />{tr('Іске қосу', 'Запустить', 'Run')}</button>
@@ -107,9 +108,9 @@ export function CodeLab({ start, code, onChange, files, turtle, onRun, onCheck, 
     <div className="labin"><Editor code={code} onChange={onChange} hl={hl} />
       <div className="side">
         {(st === 'loading' || st === 'failed') && <div style={{ padding: 12 }}><PyStatus /></div>}
-        {isT && <TurtleCanvas cmds={res?.cmds.filter(c => c[0] !== 'r') ?? NONE} />}
+        {isT && !onSite && <TurtleCanvas cmds={res?.cmds.filter(c => c[0] !== 'r') ?? NONE} />}
         {files && Object.entries(files).map(([k, v]) => <details key={k} style={{ padding: '8px 14px' }}><summary><code>{k}</code></summary><pre>{v}</pre></details>)}
-        {(!isT || out) && <div className="con" role="log" aria-label={tr('Консоль', 'Консоль', 'Console')} tabIndex={0}>{out || <span className="mut">{run ? tr('Орындалуда…', 'Выполняется…', 'Running…') : res && !res.err && !res.need ? tr('Бағдарлама ештеңе шығармады.', 'Программа ничего не вывела.', 'The program printed nothing.') : tr('Нәтиже осында шығады.', 'Результат появится здесь.', 'Output appears here.')}</span>}</div>}
+        {((!isT && !onSite) || out || run || (res && !isT)) && <div className="con" role="log" aria-label={tr('Консоль', 'Консоль', 'Console')} tabIndex={0}>{out || <span className="mut">{run ? tr('Орындалуда…', 'Выполняется…', 'Running…') : res && !res.err && !res.need ? tr('Бағдарлама ештеңе шығармады.', 'Программа ничего не вывела.', 'The program printed nothing.') : tr('Нәтиже осында шығады.', 'Результат появится здесь.', 'Output appears here.')}</span>}</div>}
         {res?.need && <form className="askin" onSubmit={e => { e.preventDefault(); const v = val; setVal(''); go([...ins, v]); }}><input ref={inRef} value={val} onChange={e => setVal(e.target.value)} aria-label={tr('Бағдарламаға дерек енгізу', 'Ввод для программы', 'Input for the program')} placeholder={tr('Мән енгіз…', 'Введи значение…', 'Type a value…')} /><button className="b p s">Enter</button></form>}
         {msg && <p className="note warn" style={{ margin: 12 }}>{msg}</p>}{res?.err && step < 0 && <ErrBox e={res.err} />}
         {!!changed.length && step < 0 && <div style={{ padding: '4px 14px 12px' }}><b>{tr('Өзгерген файлдар', 'Изменённые файлы', 'Changed files')}</b>{changed.map(([k, v]) => <div key={k}><code>{k}</code><pre className="note">{v}</pre></div>)}</div>}

@@ -63,20 +63,22 @@ function route(a: number, b: number) {
   else { const x = [5.55, 15.95, 21.25].sort((m, n) => Math.abs(m - A[0]) + Math.abs(m - B[0]) - Math.abs(n - A[0]) - Math.abs(n - B[0]))[0]; p = a <= 5 ? [A, [A[0], R], [x, R], [x, 13.1], B] : [A, [x, 13.1], [x, R], [B[0], R], B]; }
   return p;
 }
-function Hero({ a, at, still }: { a: import('../lib/store').Avatar; at: number; still?: boolean }) {
+/** The pupil's avatar. Without `at` it stands at the origin. */
+export function Hero({ a, at, still }: { a: import('../lib/store').Avatar; at?: number; still?: boolean }) {
   const ref = useRef<SVGGElement>(null), was = useRef(at), tf = ([x, y]: readonly [number, number]) => `translate(${x}px,${y}px)`, su = SU[a.suit % 6], sk = SK[a.skin % 5];
   useLayoutEffect(() => {
-    const el = ref.current!, from = was.current; was.current = at; if (from === at || still || document.documentElement.hasAttribute('data-still') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const el = ref.current!, from = was.current; was.current = at; if (at === undefined || from === undefined || from === at || still || document.documentElement.hasAttribute('data-still') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     const p = route(from, at).map(q => P(...q)), d = [0]; for (let i = 1; i < p.length; i++) d.push(d[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
     const len = d[d.length - 1], an = el.animate(p.map((q, i) => ({ transform: tf(q), offset: d[i] / len })), { duration: Math.min(1900, 400 + len * 3) });
     el.classList.add('walk'); an.onfinish = an.oncancel = () => el.classList.remove('walk'); return () => an.cancel();
   }, [at, still]);
-  return <g ref={ref} className="heroA" style={{ transform: tf(heroXY(at)) }} aria-hidden="true"><ellipse rx="15" ry="6" className="sh" /><g className="hbody"><rect className="lg1" x="-8" y="-13" width="6.500" height="13" rx="3" fill="#2a2360" /><rect className="lg2" x="1.500" y="-13" width="6.500" height="13" rx="3" fill="#2a2360" /><rect x="-15" y="-29" width="6" height="15" rx="3" fill={sk} /><rect x="9" y="-29" width="6" height="15" rx="3" fill={sk} /><rect x="-10.500" y="-32" width="21" height="21" rx="7" fill={su} /><path d="M-3.500 -24l-3 3l3 3M3.500 -24l3 3l-3 3" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" /><g transform="translate(-24 -72)"><Face a={a} size={48} bare /></g></g></g>;
+  return <g ref={ref} className="heroA" style={at === undefined ? undefined : { transform: tf(heroXY(at)) }} aria-hidden="true"><ellipse rx="15" ry="6" className="sh" /><g className="hbody"><rect className="lg1" x="-8" y="-13" width="6.500" height="13" rx="3" fill="#2a2360" /><rect className="lg2" x="1.500" y="-13" width="6.500" height="13" rx="3" fill="#2a2360" /><rect x="-15" y="-29" width="6" height="15" rx="3" fill={sk} /><rect x="9" y="-29" width="6" height="15" rx="3" fill={sk} /><rect x="-10.500" y="-32" width="21" height="21" rx="7" fill={su} /><path d="M-3.500 -24l-3 3l3 3M3.500 -24l3 3l-3 3" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" /><g transform="translate(-24 -72)"><Face a={a} size={48} bare /></g></g></g>;
 }
 /** One building site on its own: k stages of 7 are built. */
-function Site({ grade, w, k }: { grade: Grade; w: number; k: number }) {
+function Site({ grade, w, k, bare }: { grade: Grade; w: number; k: number; bare?: boolean }) {
   const id = useId().replace(/\W/g, ''), D = DISTRICT[grade], [draw, H] = DRAW[w - 1], art = draw(D.hue, D.hue2), base = P(4, 4)[1], top = P(0, 0, H)[1] - 40, y = base - (base - top) * (k >= 7 ? 1.2 : k ? .1 + k / 7 * .8 : 0), [q, c] = P(4, .6), t0 = Math.min(top, -84);
-  return <svg viewBox={`-100 ${t0 - 8} 200 ${base - t0 + 24}`} className="site" aria-hidden="true"><polygon points={pt(P(-.25, -.25), P(4.250, -.25), P(4.250, 4.250), P(-.25, 4.250))} className="pad" /><g opacity=".22" className="ghost">{art}</g><clipPath id={id}><rect x={-140} width={280} y={y} height={500} style={{ transition: 'y .8s' }} /></clipPath><g clipPath={`url(#${id})`}>{art}</g>{k < 7 && <><path d={`M${q} ${c}v-86M${q - 46} ${c - 80}h62M${q} ${c - 90}l-40 10M${q} ${c - 90}l14 10`} stroke="#ffc14d" strokeWidth="2.600" fill="none" /><path className="hook" d={`M${q - 34} ${c - 80}v24`} stroke="#8a86b8" strokeWidth="1.200" /><rect className="hook" x={q - 38} y={c - 56} width="8" height="6" fill={D.hue2} /></>}</svg>;
+  const all = <><polygon points={pt(P(-.25, -.25), P(4.250, -.25), P(4.250, 4.250), P(-.25, 4.250))} className="pad" /><g opacity=".22" className="ghost">{art}</g><clipPath id={id}><rect x={-140} width={280} y={y} height={500} style={{ transition: 'y .8s' }} /></clipPath><g clipPath={`url(#${id})`}>{art}</g>{k < 7 && <><path d={`M${q} ${c}v-86M${q - 46} ${c - 80}h62M${q} ${c - 90}l-40 10M${q} ${c - 90}l14 10`} stroke="#ffc14d" strokeWidth="2.600" fill="none" /><path className="hook" d={`M${q - 34} ${c - 80}v24`} stroke="#8a86b8" strokeWidth="1.200" /><rect className="hook" x={q - 38} y={c - 56} width="8" height="6" fill={D.hue2} /></>}</>;
+  return bare ? all : <svg viewBox={`-100 ${t0 - 8} 200 ${base - t0 + 24}`} className="site" aria-hidden="true">{all}</svg>;
 }
 /** Forest around the district in the full-screen view: [x, y, size] on the screen plane. */
 const WOOD = Array.from({ length: 150 }, (_, i) => [-900 + (i * 397) % 2300, 70 + (i * 211) % 560, .9 + i % 4 * .22] as const).filter(([x, y]) => { const a = (x / 20 + y / 10) / 2, b = (y / 10 - x / 20) / 2; return !(a > -2.5 && a < 29.5 && b > -2.5 && b < 16) && !(Math.abs(x + 235) < 170 && Math.abs(y - 345) < 75) && y > 78 - x * .05; }).sort((a, b) => a[1] - b[1]);
@@ -130,6 +132,8 @@ export function City({ grade, states, n, night, onPick, sel, owned = [], still, 
   </svg>;
 }
 
+/** The same building drawn large inside another scene: it stands on the point (205, 385). */
+export function SiteArt({ grade, w, k }: { grade: Grade; w: number; k: number }) { const top = Math.min(P(0, 0, DRAW[w - 1][1])[1] - 40, -84), z = Math.min(2.7, 345 / (P(4, 4)[1] - top)); return <svg x={205 - 110 * z} y={392 - (P(4.25, 4.25)[1] - top + 8) * z} width={220 * z} height={(P(4.25, 4.25)[1] - top + 8) * z} viewBox={`-110 ${top - 8} 220 ${P(4.25, 4.25)[1] - top + 8}`} overflow="visible"><Site grade={grade} w={w} k={k} bare /></svg>; }
 City.Site = Site;
 const SK = ['#ffe0c7', '#f3c6a0', '#d99f75', '#a86f4b', '#6f4630'], HC = ['#2a1b3d', '#5b3a26', '#b8743a', '#e5b567', '#7c5cff', '#22b8a7'], SU = ['#7c5cff', '#0ea5e9', '#10b981', '#f472b6', '#f59e0b', '#334155'];
 export const AV = { skin: SK, tone: HC, suit: SU, hair: 6, face: 4 };

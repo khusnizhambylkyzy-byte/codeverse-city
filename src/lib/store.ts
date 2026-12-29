@@ -98,7 +98,7 @@ export const useToasts = () => useSyncExternalStore(f => { tsubs.add(f); return 
 export function award(s: Student, key: string, xp: number, coins = Math.round(xp / 5)) { if (s.got[key]) return false; s.got[key] = 1; s.xp += xp; s.coins += coins; toast({ k: 'xp', xp, coins }); return true; }
 const thisWeek = (s: Student) => { if (s.week.id !== weekId()) s.week = { id: weekId(), lessons: 0, games: 0, notes: 0 }; return s.week; };
 export const bumpWeek = (s: Student, k: 'lessons' | 'games' | 'notes') => { thisWeek(s)[k]++; };
-export const weekGoals = (s: Student) => { const w = s.week.id === weekId() ? s.week : { lessons: 0, games: 0, notes: 0, claimed: false }; return { ...w, done: w.lessons >= 1 && w.games >= 2 && w.notes >= 1 }; };
+export const weekGoals = (s: Student) => { const w = s.week.id === weekId() ? s.week : { lessons: 0, games: 0, notes: 0, claimed: false }; return { ...w, done: w.lessons >= 1 && w.games >= 1 && w.notes >= 1 }; };
 export function checkBadges(s: Student, quiet = false) {
   const L = Object.entries(s.lessons), M = L.flatMap(([, r]) => Object.entries(r.missions)).filter(([, m]) => m.ok), dn = Math.max(...[5, 6, 7, 8, 9].map(g => doneCount(s, g)));
   const T: Record<string, boolean> = { first: M.length > 0, half: dn >= 5, mayor: dn >= 10, debug: M.filter(([k]) => k === '4').length >= 5, solo: M.filter(([, m]) => !m.hints).length >= 5, retry: M.some(([, m]) => m.tries >= 3), gamer: Object.values(s.games).filter(g => g.wins).length >= 9, writer: L.filter(([, r]) => r.reflection).length >= 5, master: M.some(([k]) => k === '5'), expo: !!s.project && s.project.status !== 'draft' };
