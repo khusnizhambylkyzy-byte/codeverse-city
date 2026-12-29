@@ -9,7 +9,7 @@
     "predev": "node scripts/copy-pyodide.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "check:content": "node scripts/check-content.mjs && tsx scripts/check-games.ts",
+    "check:content": "node scripts/check-content.mjs && tsx scripts/check-games.ts && tsx scripts/check-lab.ts",
     "coverage": "tsx scripts/coverage.ts",
     "test:e2e": "tsx scripts/e2e.ts"
   },
