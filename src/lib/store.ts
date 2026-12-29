@@ -56,6 +56,7 @@ export const changeLang = (l: Lang) => { setLang(l); act(r => { r.settings.lang 
 export function loginStudent(id: string) { act(r => { r.current = id; const s = r.students[id]; if (s) { r.settings.lang = s.lang; setLang(s.lang); } }); }
 export const logout = () => { teacherIn = false; act(r => { r.current = undefined; }); };
 
+export const digits = (n: number) => { let s = ''; while (s.length < n) { const v = crypto.getRandomValues(new Uint8Array(1))[0]; if (v < 250) s += v % 10; } return s; };
 export const uid = (n = 8) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 export const weekId = (d = new Date()) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`; };
 export const newStudent = (id: string, name: string, grade: Grade, lang: Lang, avatar?: Avatar): Student => ({ id, name, grade, lang, avatar: avatar ?? { skin: 1, hair: 0, tone: 0, suit: 0, face: 0, acc: '' }, level: 1, streak: 0, xp: 0, coins: 50, got: {}, lessons: {}, sums: {}, owned: [], badges: {}, games: {}, programs: [], mistakes: [], feedback: [], myp: {}, work: {}, week: { id: weekId(), lessons: 0, games: 0, notes: 0 }, mlog: [], made: Date.now() });

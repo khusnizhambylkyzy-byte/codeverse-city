@@ -1,6 +1,6 @@
 -- CodeVerse City: shared database for Neon (also works on Supabase). First enable Data API with Neon Auth, then paste this whole file into
 -- SQL Editor and press Run (safe to run again: records stay).
--- The last result row shows the TEACHER KEY: a teacher types it once, when creating their account.
+-- The last result row shows the TEACHER KEY (12 digits): it creates a new teacher account. All codes are digits: class 6, student 8, teacher 10.
 -- Everything is in the closed schema "cvc". The site can only call one function, cvc_api, which checks every request itself.
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
@@ -8,8 +8,9 @@ create schema if not exists cvc;
 revoke all on schema cvc from public;
 
 create table if not exists cvc.secret (one boolean primary key default true check (one), pepper text not null, teacher_key text not null);
-insert into cvc.secret (pepper, teacher_key) values (encode(extensions.gen_random_bytes(32), 'hex'), upper(encode(extensions.gen_random_bytes(5), 'hex'))) on conflict do nothing;
-create table if not exists cvc.teachers (id uuid primary key default gen_random_uuid(), login text unique not null, name text not null, pass text not null, edits jsonb not null default '{}');
+create or replace function cvc.digits(n int) returns text language plpgsql set search_path = '' as $$ declare c text := ''; v int; begin while length(c) < n loop v := get_byte(extensions.gen_random_bytes(1), 0); if v < 250 then c := c || (v % 10); end if; end loop; return c; end $$;
+insert into cvc.secret (pepper, teacher_key) values (encode(extensions.gen_random_bytes(32), 'hex'), cvc.digits(12)) on conflict do nothing;
+create table if not exists cvc.teachers (id uuid primary key default gen_random_uuid(), name text not null, code_hash text unique not null, edits jsonb not null default '{}');
 create table if not exists cvc.classes (id text primary key, teacher uuid not null references cvc.teachers on delete cascade, code text unique not null, pack jsonb not null);
 create table if not exists cvc.students (id text primary key, teacher uuid not null references cvc.teachers on delete cascade, class_id text references cvc.classes on delete set null, code_hash text unique not null,
   data jsonb not null, t jsonb not null default '{}', rev int not null default 1, changed timestamptz not null default clock_timestamp());
@@ -30,10 +31,13 @@ create or replace function cvc.fail(e text) returns jsonb language plpgsql set s
 create or replace function cvc.open_session(te uuid, st text) returns text language plpgsql set search_path = '' as $$
 declare k text := encode(extensions.gen_random_bytes(24), 'hex'); begin
   delete from cvc.sessions where until < now(); insert into cvc.sessions values (cvc.h(k), te, st, now() + case when st is null then interval '12 hours' else interval '180 days' end); return k; end $$;
-create or replace function cvc.weak(c text) returns boolean language sql immutable set search_path = '' as $$ select length(c) < 6 or length(c) > 40 or c ~ '^(.)\1+$' or c in ('123456','1234567','12345678','123456789','1234567890','654321','123123','111222','qwerty','qwerty123','password','abcdef','abc123','йцукен','python') $$;
+-- A student code is 8 digits, not a birthday (DDMMYYYY or YYYYMMDD), not a simple pattern.
+create or replace function cvc.weak(c text) returns boolean language sql immutable set search_path = '' as $$ select c !~ '^\d{8}$' or c ~ '^(\d{1,4})\1+$' or strpos('01234567890123456789', c) > 0 or strpos('98765432109876543210', c) > 0
+  or c ~ '^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(19|20)\d\d$' or c ~ '^(19|20)\d\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$' $$;
 create or replace function cvc.new_code() returns text language plpgsql set search_path = '' as $$
-declare a text := 'abcdefghjkmnpqrstuvwxyz23456789'; b bytea; c text; begin loop b := extensions.gen_random_bytes(8); c := ''; for i in 0..7 loop c := c || substr(a, get_byte(b, i) % 31 + 1, 1); end loop;
-  exit when not exists (select 1 from cvc.students where code_hash = cvc.h(c)); end loop; return c; end $$;
+declare c text; begin loop c := cvc.digits(8); exit when not cvc.weak(c) and not exists (select 1 from cvc.students q where q.code_hash = cvc.h(c)); end loop; return c; end $$;
+create or replace function cvc.new_teacher(nm text) returns text language plpgsql set search_path = '' as $$
+declare c text; begin loop c := cvc.digits(10); exit when not exists (select 1 from cvc.teachers q where q.code_hash = cvc.h(c)); end loop; insert into cvc.teachers (name, code_hash) values (left(trim(nm), 40), cvc.h(c)); return c; end $$;
 create or replace function cvc.good(d jsonb, i text) returns boolean language sql immutable set search_path = '' as $$
   select coalesce(jsonb_typeof(d) = 'object' and d->>'id' = i and i ~ '^[A-Za-z0-9-]{4,40}$' and length(d->>'name') between 1 and 40 and d->>'grade' in ('5','6','7','8','9') and octet_length(d::text) < 2000000, false) $$;
 -- What a student receives with every sync: the teacher's marks, and the class with its tasks and schedule.
@@ -46,16 +50,17 @@ create or replace function cvc.news(sid text, seen text) returns jsonb language 
 create or replace function public.cvc_api(action text, p jsonb default '{}') returns jsonb language plpgsql security definer set search_path = '' as $$
 declare s cvc.students; te cvc.teachers; c cvc.classes; x jsonb; k text; cd text; made jsonb := '[]'; n int; since timestamptz; begin
   if octet_length(p::text) > 6000000 then return '{"error":"big"}'; end if;
-  if action in ('enter','join','tin','treg','code') then
+  if action in ('enter','join','treg','code') then
     delete from cvc.fails f where f.at < now() - interval '1 hour';
     -- A school often shares one address, so the limit is generous. Addresses can be forged or missing, so there is also a limit for everybody together.
     if (select count(*) filter (where f.ip = cvc.ip() and f.ip <> 'none') >= 60 or count(*) >= 400 from cvc.fails f where f.at > now() - interval '10 minutes') then return '{"error":"wait"}'; end if;
   end if;
 
   if action = 'ping' then return '{"ok":true}';
-  elsif action = 'enter' then -- one field for everybody: a personal code signs in, a class code starts registration
+  elsif action = 'enter' then -- one field for everybody: a student's or teacher's code signs in, a class code starts registration
     cd := cvc.norm(p->>'code'); select * into s from cvc.students q where q.code_hash = cvc.h(cd);
     if found then return cvc.for_student(s.id) || jsonb_build_object('token', cvc.open_session(null, s.id), 'data', s.data); end if;
+    select * into te from cvc.teachers q where q.code_hash = cvc.h(cd); if found then return jsonb_build_object('teacher', true, 'token', cvc.open_session(te.id, null), 'name', te.name); end if;
     select * into c from cvc.classes q where q.code = cd; if found then return jsonb_build_object('klass', c.pack->'klass'); end if;
     return cvc.fail('none');
   elsif action = 'join' then
@@ -69,14 +74,8 @@ declare s cvc.students; te cvc.teachers; c cvc.classes; x jsonb; k text; cd text
     return cvc.for_student(s.id) || jsonb_build_object('token', cvc.open_session(null, s.id));
   elsif action = 'treg' then
     if upper(cvc.norm(p->>'key')) <> (select q.teacher_key from cvc.secret q) then return cvc.fail('key'); end if;
-    if length(cvc.norm(p->>'login')) < 3 or length(coalesce(p->>'pass','')) < 8 or length(trim(coalesce(p->>'name',''))) < 2 then return '{"error":"weak"}'; end if;
-    if exists (select 1 from cvc.teachers q where q.login = cvc.norm(p->>'login')) then return '{"error":"taken"}'; end if;
-    insert into cvc.teachers (login, name, pass) values (cvc.norm(p->>'login'), left(trim(p->>'name'), 40), extensions.crypt(p->>'pass', extensions.gen_salt('bf', 10))) returning * into te;
-    return jsonb_build_object('token', cvc.open_session(te.id, null), 'name', te.name);
-  elsif action = 'tin' then
-    select * into te from cvc.teachers q where q.login = cvc.norm(p->>'login');
-    if not found or te.pass <> extensions.crypt(coalesce(p->>'pass', ''), te.pass) then return cvc.fail('pass'); end if;
-    return jsonb_build_object('token', cvc.open_session(te.id, null), 'name', te.name);
+    if length(trim(coalesce(p->>'name',''))) < 2 then return '{"error":"name"}'; end if;
+    cd := cvc.new_teacher(p->>'name'); select * into te from cvc.teachers q where q.code_hash = cvc.h(cd); return jsonb_build_object('code', cd, 'teacher', true, 'token', cvc.open_session(te.id, null), 'name', te.name);
   elsif action = 'out' then delete from cvc.sessions q where q.token = cvc.h(p->>'token'); return '{"ok":true}';
   end if;
 
@@ -101,7 +100,7 @@ declare s cvc.students; te cvc.teachers; c cvc.classes; x jsonb; k text; cd text
   end if;
 
   -- teacher actions: only their own classes and students
-  if action in ('tpull','tpush','treset') then
+  if action in ('tpull','tpush','treset','tset') then
     select q.* into te from cvc.sessions z join cvc.teachers q on q.id = z.teacher where z.token = cvc.h(p->>'token') and z.until > now(); if not found then return '{"error":"auth"}'; end if;
     if action = 'tpull' then
       since := coalesce((p->>'since')::timestamptz - interval '10 seconds', '-infinity');
@@ -112,6 +111,11 @@ declare s cvc.students; te cvc.teachers; c cvc.classes; x jsonb; k text; cd text
     elsif action = 'treset' then
       select * into s from cvc.students q where q.id = p->>'id' and q.teacher = te.id; if not found then return '{"error":"none"}'; end if;
       cd := cvc.new_code(); update cvc.students q set code_hash = cvc.h(cd) where q.id = s.id; delete from cvc.sessions z where z.student = s.id; return jsonb_build_object('code', cd);
+    end if;
+    if action = 'tset' then -- own name, or a new code for oneself
+      if length(trim(coalesce(p->>'name',''))) >= 2 then update cvc.teachers q set name = left(trim(p->>'name'), 40) where q.id = te.id; return '{"ok":true}'; end if;
+      loop cd := cvc.digits(10); exit when not exists (select 1 from cvc.teachers q where q.code_hash = cvc.h(cd)); end loop;
+      update cvc.teachers q set code_hash = cvc.h(cd) where q.id = te.id; delete from cvc.sessions z where z.teacher = te.id and z.token <> cvc.h(p->>'token'); return jsonb_build_object('code', cd);
     end if;
     if jsonb_typeof(p->'edits') = 'object' then update cvc.teachers q set edits = p->'edits' where q.id = te.id; end if;
     for x in select * from jsonb_array_elements(coalesce(p->'classes', '[]')) loop

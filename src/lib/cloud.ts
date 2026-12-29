@@ -70,9 +70,9 @@ export function merge(mine: Student, other: Student, base: { xp: number; coins: 
   return { ...other, ...mine, lessons, games, sums: late(mine.sums, other.sums), work: late(mine.work, other.work), got: { ...other.got, ...mine.got }, badges: { ...mine.badges, ...other.badges }, owned: [...new Set([...other.owned, ...mine.owned])], programs: by(mine.programs, other.programs, p => p.id), mistakes: by(mine.mistakes, other.mistakes, p => p.key),
     diag: (mine.diag?.at ?? 0) >= (other.diag?.at ?? 0) ? mine.diag ?? other.diag : other.diag, project: !P ? Q : !Q ? P : (Q.at ?? 0) > (P.at ?? 0) ? Q : P, xp: Math.max(0, other.xp + mine.xp - base.xp), coins: Math.max(0, other.coins + mine.coins - base.coins) };
 }
-/** Any code: a personal one signs in, a class one returns the class to register in. */
-export async function enter(code: string): Promise<{ in?: boolean; klass?: Klass; error?: string }> {
-  const r = await api('enter', { code }); if (r.error) return { error: r.error }; if (r.klass) return { klass: r.klass };
+/** Any code: a pupil's or teacher's one signs in, a class one returns the class to register in. */
+export async function enter(code: string): Promise<{ in?: boolean; teacher?: boolean; klass?: Klass; error?: string }> {
+  const r = await api('enter', { code }); if (r.error) return { error: r.error }; if (r.klass) return { klass: r.klass }; if (r.teacher) { await openDesk(r); return { teacher: true }; }
   const s = clean(r.data), old = getRoot().students[s.id], l = links[s.id], use = old && l && mark(old) !== l.sent ? merge(old, s, l) : s; putMarks(use, r.t, r.classId);
   links[s.id] = { token: r.token, rev: r.rev, xp: s.xp, coins: s.coins, sent: mark(s), sig: r.sig }; keep();
   act(R => { R.students[s.id] = use; R.current = s.id; R.settings.lang = use.lang; putPack(R, r.pack, r.edits); }); setLang(use.lang); queue(100); return { in: true };
@@ -130,10 +130,14 @@ async function pull() {
     const ids = new Set(r.ids as string[]); for (const id of Object.keys(R.students)) if (id in sentT && !ids.has(id)) { delete R.students[id]; delete sentT[id]; }
   }); return true;
 }
-export async function teacherIn_(kind: 'tin' | 'treg', p: object): Promise<string | null> {
-  const r = await api(kind, p); if (r.error) return r.error; sessionStorage.setItem(TT, r.token); since = null; sentC = {}; sentT = {}; sentE = ''; pulled = false; made = []; const local = localRoot(); enterDesk(); act(R => { R.teacher = { name: r.name, salt: '', hash: '' }; }); await flush();
+/** New teacher account: returns the 10-digit code, shown once. */
+export async function register(name: string, key: string): Promise<{ code?: string; error?: string }> { const r = await api('treg', { name, key }); if (r.error) return { error: r.error }; await openDesk(r, true); return { code: r.code }; }
+export const teacherName = async (name: string) => { const r = await api('tset', { token: token(), name }); if (!r.ok) throw new Offline(r.error); act(R => { R.teacher = { name: name.trim(), salt: '', hash: '' }; }); };
+export const teacherCode = async (): Promise<string> => { const r = await api('tset', { token: token() }); if (!r.code) throw new Offline(r.error); return r.code; };
+async function openDesk(r: { token: string; name: string }, fresh = false) {
+  sessionStorage.setItem(TT, r.token); since = null; sentC = {}; sentT = {}; sentE = ''; pulled = false; made = []; const local = localRoot(); enterDesk(); act(R => { R.teacher = { name: r.name, salt: '', hash: '' }; }); await flush();
   // A teacher who worked on this device before the database existed: bring their classes along on registration.
-  if (kind === 'treg' && local?.teacher && local.classes.length) { act(R => { R.classes = local.classes; R.tasks = local.tasks; R.access = local.access; R.edits = local.edits; for (const s of Object.values(local.students)) if (s.classId && !links[s.id]) R.students[s.id] = s; }); await flush(); } return null;
+  if (fresh && local?.teacher && local.classes.length) { act(R => { R.classes = local.classes; R.tasks = local.tasks; R.access = local.access; R.edits = local.edits; for (const s of Object.values(local.students)) if (s.classId && !links[s.id]) R.students[s.id] = s; }); await flush(); }
 }
 export const resetCode = async (id: string): Promise<string> => { await flush(); const r = await api('treset', { token: token(), id }); if (!r.code) throw new Offline(r.error); return r.code; };
 
