@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { BUILDINGS, DISTRICT, type Grade } from '../content';
 import { L, tr } from '../lib/i18n';
 
@@ -53,32 +53,60 @@ const DRAW: [Draw, number][] = [
 ];
 const plot = (w: number) => [1 + ((w - 1) % 5) * 5.2, w <= 5 ? 1 : 8.300] as const;
 
+type XY = [number, number];
+/** Where the hero stands for week w: the pavement (upper row) or the front walk (lower row). */
+const stop = (w: number): XY => [plot(w)[0] + 2, w <= 5 ? 5.35 : 13.1];
+export const heroXY = (w: number) => P(...stop(w));
+function route(a: number, b: number) {
+  const A = stop(a), B = stop(b), R = 6.1; let p: XY[];
+  if ((a <= 5) === (b <= 5)) p = a <= 5 ? [A, [A[0], R], [B[0], R], B] : [A, B];
+  else { const x = [5.55, 15.95, 21.25].sort((m, n) => Math.abs(m - A[0]) + Math.abs(m - B[0]) - Math.abs(n - A[0]) - Math.abs(n - B[0]))[0]; p = a <= 5 ? [A, [A[0], R], [x, R], [x, 13.1], B] : [A, [x, 13.1], [x, R], [B[0], R], B]; }
+  return p;
+}
+function Hero({ a, at, still }: { a: import('../lib/store').Avatar; at: number; still?: boolean }) {
+  const ref = useRef<SVGGElement>(null), was = useRef(at), tf = ([x, y]: readonly [number, number]) => `translate(${x}px,${y}px)`, su = SU[a.suit % 6], sk = SK[a.skin % 5];
+  useLayoutEffect(() => {
+    const el = ref.current!, from = was.current; was.current = at; if (from === at || still || document.documentElement.hasAttribute('data-still') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const p = route(from, at).map(q => P(...q)), d = [0]; for (let i = 1; i < p.length; i++) d.push(d[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    const len = d[d.length - 1], an = el.animate(p.map((q, i) => ({ transform: tf(q), offset: d[i] / len })), { duration: Math.min(1900, 400 + len * 3) });
+    el.classList.add('walk'); an.onfinish = an.oncancel = () => el.classList.remove('walk'); return () => an.cancel();
+  }, [at, still]);
+  return <g ref={ref} className="heroA" style={{ transform: tf(heroXY(at)) }} aria-hidden="true"><ellipse rx="15" ry="6" className="sh" /><g className="hbody"><rect className="lg1" x="-8" y="-13" width="6.500" height="13" rx="3" fill="#2a2360" /><rect className="lg2" x="1.500" y="-13" width="6.500" height="13" rx="3" fill="#2a2360" /><rect x="-15" y="-29" width="6" height="15" rx="3" fill={sk} /><rect x="9" y="-29" width="6" height="15" rx="3" fill={sk} /><rect x="-10.500" y="-32" width="21" height="21" rx="7" fill={su} /><path d="M-3.500 -24l-3 3l3 3M3.500 -24l3 3l-3 3" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" /><g transform="translate(-24 -72)"><Face a={a} size={48} bare /></g></g></g>;
+}
+/** One building site on its own: k stages of 7 are built. */
+function Site({ grade, w, k }: { grade: Grade; w: number; k: number }) {
+  const id = useId().replace(/\W/g, ''), D = DISTRICT[grade], [draw, H] = DRAW[w - 1], art = draw(D.hue, D.hue2), base = P(4, 4)[1], top = P(0, 0, H)[1] - 40, y = base - (base - top) * (k >= 7 ? 1.2 : k ? .1 + k / 7 * .8 : 0), [q, c] = P(4, .6), t0 = Math.min(top, -84);
+  return <svg viewBox={`-100 ${t0 - 8} 200 ${base - t0 + 24}`} className="site" aria-hidden="true"><polygon points={pt(P(-.25, -.25), P(4.250, -.25), P(4.250, 4.250), P(-.25, 4.250))} className="pad" /><g opacity=".22" className="ghost">{art}</g><clipPath id={id}><rect x={-140} width={280} y={y} height={500} style={{ transition: 'y .8s' }} /></clipPath><g clipPath={`url(#${id})`}>{art}</g>{k < 7 && <><path d={`M${q} ${c}v-86M${q - 46} ${c - 80}h62M${q} ${c - 90}l-40 10M${q} ${c - 90}l14 10`} stroke="#ffc14d" strokeWidth="2.600" fill="none" /><path className="hook" d={`M${q - 34} ${c - 80}v24`} stroke="#8a86b8" strokeWidth="1.200" /><rect className="hook" x={q - 38} y={c - 56} width="8" height="6" fill={D.hue2} /></>}</svg>;
+}
+/** Forest around the district in the full-screen view: [x, y, size] on the screen plane. */
+const WOOD = Array.from({ length: 150 }, (_, i) => [-900 + (i * 397) % 2300, 70 + (i * 211) % 560, .9 + i % 4 * .22] as const).filter(([x, y]) => { const a = (x / 20 + y / 10) / 2, b = (y / 10 - x / 20) / 2; return !(a > -2.5 && a < 29.5 && b > -2.5 && b < 16) && !(Math.abs(x + 235) < 170 && Math.abs(y - 345) < 75) && y > 78 - x * .05; }).sort((a, b) => a[1] - b[1]);
 export type PlotState = 'done' | 'work' | 'open' | 'locked';
 /** The isometric city. `n` = stages finished (0–7) for each of the ten weeks. */
-export function City({ grade, states, n, night, onPick, sel, owned = [], still }: { grade: Grade; states: PlotState[]; n: number[]; night: boolean; onPick?: (w: number) => void; sel?: number; owned?: string[]; still?: boolean }) {
+export function City({ grade, states, n, night, onPick, sel, owned = [], still, game, stars, hero, at = 1, next }: { game?: boolean; stars?: number[]; hero?: import('../lib/store').Avatar; at?: number; next?: number; grade: Grade; states: PlotState[]; n: number[]; night: boolean; onPick?: (w: number) => void; sel?: number; owned?: string[]; still?: boolean }) {
   const id = useId().replace(/\W/g, ''), D = DISTRICT[grade], built = states.filter(s => s === 'done').length, has = (k: string) => owned.includes(k);
   const lamps = built >= 1 || has('lamps');
   const Plot = (w: number) => {
     const [ox, oy] = plot(w), [tx, ty] = P(ox, oy), st = states[w - 1], [draw, H] = DRAW[w - 1], k = n[w - 1] / 7, base = P(4, 4)[1], top = P(0, 0, H)[1] - 14, art = draw(D.hue, D.hue2);
     const label = `${tr('Апта', 'Неделя', 'Week')} ${w}: ${L(BUILDINGS[w - 1])}. ${st === 'done' ? tr('Салынды', 'Построено', 'Built') : st === 'work' ? tr('Құрылыс жүріп жатыр', 'Идёт стройка', 'Under construction') : st === 'open' ? tr('Ашық', 'Открыто', 'Open') : tr('Жабық', 'Закрыто', 'Locked')}`;
-    const [px, py] = P(2, 2, st === 'done' ? H : Math.min(H, 3)), pin = [px, py - 22];
+    const G2 = game && onPick, [px, py] = P(2, 2, st === 'done' ? H : Math.min(H, 3)), pin = [px, py - 22];
     return <g key={w} transform={`translate(${tx} ${ty})`} className={`plot ${st}${sel === w ? ' sel' : ''}`} {...(onPick ? { role: 'button', tabIndex: 0, 'aria-label': label, onClick: () => onPick(w), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(w); } } } : {})}>
       <polygon points={pt(P(-.25, -.25), P(4.250, -.25), P(4.250, 4.250), P(-.25, 4.250))} className="pad" />
       {st === 'done' ? <><polygon points={pt(P(.3, 4.100), P(4.100, 4.100), P(4.100, .4), P(4.900, .9), P(4.900, 4.700), P(1, 4.700))} className="sh" />{art}</> : <>
         <g opacity={st === 'locked' ? .16 : .3} className="ghost">{art}</g>
         {st === 'work' && <><clipPath id={`${id}c${w}`}><rect x={-100} width={200} y={base - (base - top) * Math.max(.16, k)} height={400} /></clipPath><g clipPath={`url(#${id}c${w})`}>{art}</g>{(() => { const [q, y] = P(4, .6); return <g className="crane"><path d={`M${q} ${y}v-86M${q - 46} ${y - 80}h62M${q} ${y - 90}l-40 10M${q} ${y - 90}l14 10`} stroke="#ffc14d" strokeWidth="2.600" fill="none" /><path className="hook" d={`M${q - 34} ${y - 80}v24`} stroke="#d8d4f5" strokeWidth="1.200" /><rect className="hook" x={q - 38} y={y - 56} width="8" height="6" fill={D.hue2} /></g>; })()}</>}
         <polygon points={pt(P(0, 0), P(4, 0), P(4, 4), P(0, 4))} className="plan" /></>}
-      <g className="pin" transform={`translate(${pin[0]} ${pin[1]})`}><path d="M0 14l-6 -7h12z" /><circle r="12" />{st === 'locked' ? <path d="M-4 -1h8v6h-8zM-2.500 -1v-2.500a2.500 2.500 0 0 1 5 0v2.500" className="lock" /> : st === 'done' ? <path d="M-5 0l3.500 4l6.500 -7.500" className="tick" /> : <text y="4.500" textAnchor="middle">{w}</text>}</g>
+      <g className={'pin' + (next === w ? ' nx' : '')} transform={`translate(${pin[0]} ${pin[1]})${game ? ' scale(1.35)' : ''}`}>{next === w && G2 && <circle r="12" className="ping" />}<path d="M0 14l-6 -7h12z" /><circle r="12" />{st === 'locked' ? <path d="M-4 -1h8v6h-8zM-2.500 -1v-2.500a2.500 2.500 0 0 1 5 0v2.500" className="lock" /> : st === 'done' ? <path d="M-5 0l3.500 4l6.500 -7.500" className="tick" /> : <text y="4.500" textAnchor="middle">{w}</text>}{game && !!stars?.[w - 1] && <g transform="translate(-18 -29)">{[0, 1, 2].map(i => <path key={i} transform={`translate(${i * 12.5} ${i === 1 ? -3 : 0}) scale(.5)`} d="M12 2.500l2.900 6.100l6.600 .8l-4.900 4.500l1.300 6.600L12 17.200l-5.900 3.300l1.300-6.600L2.500 9.400l6.600-.8z" style={{ fill: i < stars[w - 1] ? '#ffc94d' : '#ffffff', stroke: '#6b3d00', strokeWidth: 2.4 }} />)}</g>}</g>
     </g>;
   };
   const road = states[1] === 'done' || built >= 2;
-  return <svg viewBox="-290 -208 860 632" className={`city${night ? ' night' : ''}${still ? ' still' : ''}`} role="group" aria-label={tr('Қала картасы', 'Карта города', 'City map')}>
+  return <svg viewBox={game ? '-330 -195 930 740' : '-290 -208 860 632'} className={`city${night ? ' night' : ''}${still ? ' still' : ''}`} role="group" aria-label={tr('Қала картасы', 'Карта города', 'City map')}>
     <defs><linearGradient id={id + 's'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="sky1" /><stop offset="1" className="sky2" /></linearGradient></defs>
     <rect x="-1200" y="-700" width="2700" height="1700" fill={`url(#${id}s)`} />
     {night ? <g fill="#fff">{Array.from({ length: 46 }, (_, i) => <circle key={i} cx={(i * 197) % 1500 - 600} cy={(i * 83) % 250 - 260} r={.7 + i % 3 * .5} opacity={.35 + i % 4 * .15} />)}<circle cx="430" cy="-130" r="30" fill="#f3e9ff" /><circle cx="418" cy="-138" r="27" className="moonbite" /></g>
       : <g><circle cx="430" cy="-130" r="34" fill="#ffe9a8" /><g fill="#fff" opacity=".85" className="cloud"><path d="M-190 -120q6 -22 28 -16q14 -20 34 -2q22 -4 22 18z" /><path d="M180 -165q6 -18 24 -13q12 -16 28 -1q19 -3 19 14z" /></g></g>}
     <g className="far">{Array.from({ length: 34 }, (_, i) => { const h = 34 + (i * 53) % 74 + (i > 12 && i < 21 ? 22 : 0); return <rect key={i} x={-700 + i * 48} y={110 - h - (i % 5) * 4} width={26 + (i * 7) % 20} height={h + 200} rx="2" />; })}</g>
-    <path d="M-1200 90Q-400 40 140 -10T1500 60V1000H-1200Z" className="hill" />
+    {game && <g className="mount"><path d="M-900 140L-640 -40L-520 40L-400 -70L-180 130ZM420 130L610 -50L700 20L840 -90L1100 140Z" /><path className="snow" d="M-640 -40l-42 29l22 6l18 -9l22 12l14 -13zM-400 -70l-40 36l24 0l16 -10l20 14l22 -14zM610 -50l-38 36l24 2l14 -9l16 11l16 -13zM840 -90l-46 30l26 4l18 -9l20 12l18 -13z" /></g>}
+    <path d="M-1200 90Q-400 40 140 -10T1500 60V1000H-1200Z" className="hill" />{game && <><ellipse cx="-235" cy="345" rx="150" ry="58" className="lake" /><ellipse cx="-250" cy="338" rx="110" ry="38" fill="#fff" opacity=".14" />{WOOD.map(([x, y, z], i) => <g key={i} transform={`translate(${x} ${y})`}><Tree x={0} y={0} s={z} c={['#1fae7a', '#2fc08c', '#189a6b'][i % 3]} /></g>)}</>}
     <polygon points={pt(P(-1, -1, -.6), P(27.500, -1, -.6), P(27.500, 14, -.6), P(-1, 14, -.6))} className="edge" /><polygon points={pt(P(-1, -1), P(27.500, -1), P(27.500, 14), P(-1, 14))} className="land" />
     <polygon points={pt(P(-1, 5.700), P(27.500, 5.700), P(27.500, 7.800), P(-1, 7.800))} className={road ? 'road' : 'dirt'} />
     {[5.300, 15.700, 21].map(x => <polygon key={x} points={pt(P(x - .1, -1), P(x + .600, -1), P(x + .600, 14), P(x - .1, 14))} className={built >= 3 ? 'road thin' : 'dirt'} />)}
@@ -98,16 +126,18 @@ export function City({ grade, states, n, night, onPick, sel, owned = [], still }
     {built >= 7 && <><Bot x={7} y={8} c={D.hue} /><Bot x={18} y={8} c={D.hue2} /></>}
     {(has('drone') || built >= 8) && <g className={still ? '' : 'drone'}><path d="M-14 -4h28M-14 -4v-3M14 -4v-3" stroke="#e8e4ff" strokeWidth="2" /><ellipse cx="-14" cy="-8" rx="9" ry="1.800" fill="#fff" opacity=".7" /><ellipse cx="14" cy="-8" rx="9" ry="1.800" fill="#fff" opacity=".7" /><rect x="-7" y="-5" width="14" height="8" rx="3" fill={D.hue2} /><rect x="-4" y="5" width="8" height="7" fill="#f6c98b" /></g>}
     {has('balloon') && <g className="balloon"><path d="M0 0c-26 0 -30 -52 0 -56c30 4 26 56 0 56" fill={D.hue} /><path d="M0 0c-9 0 -11 -52 0 -56c11 4 9 56 0 56" fill={D.hue2} /><path d="M-6 0l2 11h8l2 -11" stroke="#fff" fill="none" /><rect x="-5" y="11" width="10" height="7" rx="1.500" fill="#8a5a3c" /></g>}
+    {hero && <Hero a={hero} at={at} still={still} />}
   </svg>;
 }
 
+City.Site = Site;
 const SK = ['#ffe0c7', '#f3c6a0', '#d99f75', '#a86f4b', '#6f4630'], HC = ['#2a1b3d', '#5b3a26', '#b8743a', '#e5b567', '#7c5cff', '#22b8a7'], SU = ['#7c5cff', '#0ea5e9', '#10b981', '#f472b6', '#f59e0b', '#334155'];
 export const AV = { skin: SK, tone: HC, suit: SU, hair: 6, face: 4 };
-export function Face({ a, size = 44 }: { a: import('../lib/store').Avatar; size?: number }) {
+export function Face({ a, size = 44, bare }: { bare?: boolean; a: import('../lib/store').Avatar; size?: number }) {
   const sk = SK[a.skin % 5], h = HC[a.tone % 6], s = SU[a.suit % 6];
-  return <svg viewBox="0 0 100 100" width={size} height={size} className="face" aria-hidden="true"><circle cx="50" cy="50" r="50" fill={mix(s, '#ffffff', .72)} /><clipPath id="fc"><circle cx="50" cy="50" r="50" /></clipPath><g clipPath="url(#fc)">
+  return <svg viewBox="0 0 100 100" width={size} height={size} className="face" aria-hidden="true">{!bare && <circle cx="50" cy="50" r="50" fill={mix(s, '#ffffff', .72)} />}<clipPath id="fc"><circle cx="50" cy="50" r="50" /></clipPath><g clipPath="url(#fc)">
     {a.hair === 1 && <path d="M24 46c-4 30 0 40 -4 50h60c-4 -12 0 -22 -4 -50z" fill={mix(h, '#000000', .2)} />}{a.hair === 4 && <><circle cx="21" cy="54" r="11" fill={h} /><circle cx="79" cy="54" r="11" fill={h} /></>}
-    <path d="M14 104c2 -24 16 -30 36 -30s34 6 36 30z" fill={s} /><path d="M41 66h18v12q-9 8 -18 0z" fill={mix(sk, '#7a3b1d', .22)} /><path d="M43 76l7 8l7 -8l8 28h-30z" fill="#fff" opacity=".85" />
+    {!bare && <><path d="M14 104c2 -24 16 -30 36 -30s34 6 36 30z" fill={s} /><path d="M41 66h18v12q-9 8 -18 0z" fill={mix(sk, '#7a3b1d', .22)} /><path d="M43 76l7 8l7 -8l8 28h-30z" fill="#fff" opacity=".85" /></>}
     <ellipse cx="50" cy="48" rx="23" ry="25" fill={sk} /><circle cx="27" cy="50" r="5" fill={sk} /><circle cx="73" cy="50" r="5" fill={sk} />
     {a.hair === 0 && <path d="M26 46c-2 -26 12 -32 26 -31c16 0 24 10 22 31c-5 -4 -6 -14 -12 -16c-10 4 -22 2 -29 0c-3 4 -3 12 -7 16z" fill={h} />}{a.hair === 1 && <path d="M25 50c-4 -28 10 -37 25 -36s29 8 25 36c-4 -12 -10 -20 -25 -22c-13 2 -21 10 -25 22z" fill={h} />}{a.hair === 2 && <path d="M27 40c0 -20 12 -26 23 -26s23 6 23 26c-12 -7 -34 -7 -46 0z" fill={h} />}{a.hair === 3 && <g fill={h}>{[[31, 28], [41, 19], [53, 17], [65, 21], [72, 32], [27, 39]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="10" />)}</g>}{a.hair === 4 && <path d="M26 44c0 -24 12 -30 24 -30s24 6 24 30c-6 -10 -14 -14 -24 -20c-6 8 -16 12 -24 20z" fill={h} />}{a.hair === 5 && <path d="M22 66c-6 -40 8 -55 28 -55s34 15 28 55c-3 -14 -4 -26 -14 -34c-9 -3 -19 -3 -28 0c-10 8 -11 20 -14 34z" fill={s} />}
     <g fill="#2a1b3d"><ellipse cx="41" cy="50" rx="3" ry={a.face === 2 ? 1.200 : 3.800} /><ellipse cx="59" cy="50" rx="3" ry="3.800" /></g><path d="M36 42q5 -3 9 -1M55 41q5 -2 9 1" stroke={mix(h, '#000000', .2)} strokeWidth="2.200" fill="none" strokeLinecap="round" />

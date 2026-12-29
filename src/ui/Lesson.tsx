@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { L, tr } from '../lib/i18n';
 import { hash, KW, parse, pseudo } from '../lib/algo';
 import { pyCheck, pyRun, type CheckRes } from '../lib/py';
-import { actMe, adapt, award, bumpWeek, checkBadges, finishStage, getRoot, inDemo, lk, me, missionDone, peek, rec, saveMistake, STAGES, stageDone, unlocked, weekStart, XP, type Stage } from '../lib/store';
+import { actMe, adapt, award, bumpWeek, checkBadges, finishStage, getRoot, inDemo, lk, me, missionDone, peek, rec, saveMistake, STAGES, stageDone, stagesDone, starsOf, unlocked, weekStart, XP, type Stage } from '../lib/store';
 import { BUILDINGS, DISTRICT, KTP, ktpOf, LEVELS, lessonOf, objText, PREREQ, REFLECT, titleOf, type Grade, type Lesson } from '../content';
 import { Bins, Ic, QuizQ, Snip, Sorter, scramble } from './kit';
 import { CodeLab } from './CodeLab';
 import { FlowTask } from './Flow';
+import { City } from './City';
+import { Guide, Stars, Victory } from './World';
 import { MissionView, TestReport } from './Mission';
 import { fdate } from '../lib/i18n';
 
@@ -15,16 +17,17 @@ export const stageName = (s: Stage) => ({ inquiry: tr('Сұрақ', 'Вопро�
 const DoneNext = ({ go }: { go: () => void }) => <div className="row"><button className="b p big" onClick={go}>{tr('Келесі кезең', 'Следующий этап', 'Next stage')}<Ic n="right" /></button></div>;
 
 export function LessonPage({ g, w }: { g: Grade; w: number }) {
-  const s = me()!, r = peek(s, g, w), k = ktpOf(g, w), le = lessonOf(g, w), first = STAGES.find(x => !stageDone(r, x)) ?? 'inquiry', [st, setSt] = useState<Stage>(first), ed = getRoot().edits[lk(g, w)], D = DISTRICT[g];
+  const s = me()!, r = peek(s, g, w), k = ktpOf(g, w), le = lessonOf(g, w), first = STAGES.find(x => !stageDone(r, x)) ?? 'inquiry', [st, setSt] = useState<Stage>(first), ed = getRoot().edits[lk(g, w)], D = DISTRICT[g], [won, setWon] = useState(false);
   useEffect(() => { ctx.g = g; ctx.w = w; ctx.mission = undefined; return () => { ctx.g = 0; }; }, [g, w]);
   if (!unlocked(s, g, w)) return <div className="card"><h1>{L(titleOf(k))}</h1><p>{tr(`Бұл ғимарат ${w - 1}-аптаның қала миссиясынан кейін немесе ${fdate(weekStart(g, w))} күні өздігінен ашылады. Мұғалім де аша алады.`, `Это здание откроется после городской миссии недели ${w - 1} или само ${fdate(weekStart(g, w))}. Его может открыть и учитель.`, `This building opens after the city mission of week ${w - 1}, or by itself on ${fdate(weekStart(g, w))}. Your teacher can open it too.`)}</p><div className="row"><a className="b p" href={`#lesson-${g}-${w - 1}`}>{tr('Алдыңғы сабаққа өту', 'К предыдущему уроку', 'Go to the previous lesson')}</a><a className="b" href="#city">{tr('Қалаға қайту', 'Вернуться в город', 'Back to the city')}</a></div></div>;
   const next = () => { const i = STAGES.indexOf(st); if (i < 6) { setSt(STAGES[i + 1]); document.querySelector('.stages')?.scrollIntoView({ block: 'start' }); } };
-  const fin = (x: Stage, f: (rr: ReturnType<typeof rec>) => void) => actMe(m => { f(rec(m, g, w)); finishStage(m, g, w, x); });
+  const fin = (x: Stage, f: (rr: ReturnType<typeof rec>) => void) => { const had = r.doneAt; actMe(m => { f(rec(m, g, w)); finishStage(m, g, w, x); }); if (!had && peek(me()!, g, w).doneAt) setWon(true); };
   return <div className="col" style={{ gap: 18 }}>
-    <header className="col" style={{ gap: 8 }}><div className="row"><a className="b s q" href="#city"><Ic n="left" />{tr('Қала', 'Город', 'City')}</a><span className="tag" style={{ background: D.hue, color: '#fff' }}>{L(BUILDINGS[w - 1])}</span><span className="mut">{g} {tr('сынып', 'класс', 'grade')}, {tr('сабақ', 'урок', 'lesson')} {k.lesson}, {k.dates}</span>{r.doneAt && <span className="tag ok"><Ic n="check" />{tr('Аяқталды', 'Завершён', 'Completed')}</span>}</div>
+    {won && <Victory g={g} w={w} close={() => setWon(false)} />}<header className="lhead"><City.Site grade={g} w={w} k={stagesDone(r)} /><div className="col" style={{ gap: 8 }}><div className="row"><span className="tag" style={{ background: D.hue, color: '#fff' }}>{tr('Деңгей', 'Уровень', 'Level')} {w}</span><span className="mut">{L(BUILDINGS[w - 1])} · {tr('сабақ', 'урок', 'lesson')} {k.lesson}, {k.dates}</span>{r.doneAt && <Stars n={starsOf(r)} />}</div>
       <h1>{L(titleOf(k))}</h1><details><summary>{tr('Оқу мақсаты', 'Цель обучения', 'Learning objective')}: {k.objectives.map(o => o.code).join(', ')}</summary><div className="note col" style={{ gap: 6 }}>{k.objectives.map(o => <p key={o.code}><b>{o.code}</b> {L(objText(o.code))}</p>)}<p className="mut">{tr('Керек білім', 'Что нужно знать', 'You should already know')}: {L(PREREQ[g])}</p></div></details>
-      {ed?.note && <p className="note warn"><b>{tr('Мұғалімнен', 'От учителя', 'From your teacher')}: </b>{ed.note}</p>}</header>
-    <nav className="stages" aria-label={tr('Сабақ кезеңдері', 'Этапы урока', 'Lesson stages')}>{STAGES.map(x => <button key={x} className={(x === st ? 'on ' : '') + (stageDone(r, x) ? 'ok' : '')} aria-current={x === st ? 'step' : undefined} onClick={() => setSt(x)}>{stageDone(r, x) && <Ic n="check" />}{stageName(x)}</button>)}</nav>
+      {ed?.note && <p className="note warn"><b>{tr('Мұғалімнен', 'От учителя', 'From your teacher')}: </b>{ed.note}</p>}</div></header>
+    <nav className="stages" aria-label={tr('Сабақ кезеңдері', 'Этапы урока', 'Lesson stages')}>{STAGES.map(x => <button key={x} className={(x === st ? 'on ' : '') + (stageDone(r, x) ? 'ok' : '')} aria-current={x === st ? 'step' : undefined} onClick={() => setSt(x)}>{stageDone(r, x) && <Ic n="check" />}<span>{stageName(x)}</span></button>)}</nav>
+    <Guide t={guide(st)} />
     {k.note && st === 'mission' && <div className="note warn row"><span className="grow">{tr('Осы аптада БЖБ №3 өтеді.', 'На этой неделе проводится БЖБ №3 (СОР).', 'Summative assessment No. 3 is scheduled this week.')}</span><a className="b s" href={`#exam-${g}`}>{tr('БЖБ бетіне өту', 'Перейти к БЖБ', 'Open the assessment')}</a></div>}
     <section className="card" key={st + g + w}>
       {st === 'inquiry' && <Inquiry le={le} ask={ed?.ask ? L(ed.ask) : L(le.ask)} was={r.inquiry} save={v => { fin('inquiry', rr => { rr.inquiry = v; }); next(); }} />}
@@ -36,6 +39,7 @@ export function LessonPage({ g, w }: { g: Grade; w: number }) {
       {st === 'reflect' && <Reflect was={r.reflection?.a} save={a => { fin('reflect', rr => { if (!rr.reflection) bumpWeek(me()!, 'notes'); rr.reflection = { a, at: Date.now() }; }); }} done={!!r.doneAt} g={g} w={w} left={STAGES.filter(x => !stageDone(r, x) && x !== 'reflect')} go={setSt} />}
     </section></div>;
 }
+const guide = (s: Stage) => ({ inquiry: tr('Жаңа құрылыс! Алдымен болжап көр: бұл қалай жұмыс істейді?', 'Новая стройка! Сначала предположи: как это работает?', 'A new building site! First, guess: how does this work?'), theory: tr('Құрал-саймандарды жинаймыз. Кодты өзгертіп, іске қосып көр.', 'Собираем инструменты. Меняй код и запускай его.', 'Let’s collect our tools. Change the code and run it.'), pseudo: tr('Құрылыс жоспарын ретке келтір. Реті қате болса, ғимарат құлайды!', 'Собери план стройки. Если порядок неверный, здание рухнет!', 'Put the building plan in order. A wrong order would bring it down!'), flow: tr('Енді сызбасын сал: блоктарды бір-біріне жалға.', 'Теперь чертёж: соедини блоки.', 'Now the drawing: connect the blocks.'), code: tr('Роботтар Python тілін ғана түсінеді. Жоспарды кодқа айналдыр.', 'Роботы понимают только Python. Преврати план в код.', 'The robots only understand Python. Turn the plan into code.'), mission: tr('Басты миссия! Орындасаң, келесі деңгей ашылады.', 'Главная миссия! Выполнишь — откроется следующий уровень.', 'The main mission! Complete it to open the next level.'), reflect: tr('Соңғы қадам: не үйренгеніңді жаз да, ғимаратты аш.', 'Последний шаг: запиши, что нового ты теперь знаешь, и открой здание.', 'Last step: write what you learned and open the building.') })[s];
 function Inquiry({ le, ask, was, save }: { le: Lesson; ask: string; was?: string; save: (s: string) => void }) {
   const [v, set] = useState(was ?? '');
   return <><h2>{ask}</h2><p className="mut">{tr('Бұл жерде қате жауап жоқ. Болжамыңды жаз, сабақ соңында салыстырасың.', 'Здесь нет неверных ответов. Запиши предположение, в конце урока сравнишь.', 'There is no wrong answer here. Write your idea and compare it at the end.')}</p><textarea id="inq" value={v} maxLength={600} onChange={e => set(e.target.value)} aria-label={tr('Менің болжамым', 'Моё предположение', 'My idea')} /><div className="row"><button className="b p big" onClick={() => save(v.trim())}>{v.trim() ? tr('Сақтап, теорияға өту', 'Сохранить и перейти к теории', 'Save and go to theory') : tr('Жазбай өту', 'Продолжить без ответа', 'Continue without an answer')}</button></div><p className="mut">{tr('Бұл сабақтың сөздері', 'Слова этого урока', 'Words of this lesson')}: {le.voc.map(v => v[0]).join(', ')}</p></>;

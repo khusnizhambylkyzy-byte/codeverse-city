@@ -5,6 +5,7 @@ import { download } from '../lib/store';
 import type { Quiz, T } from '../content';
 
 const IC: Record<string, string> = {
+  sound: 'M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11', mute: 'M4 10v4h4l5 4V6L8 10zM16 10l5 5M21 10l-5 5',
   flask: 'M10 3h4M10.500 3v6L5 18.500A1.700 1.700 0 0 0 6.500 21h11a1.700 1.700 0 0 0 1.500-2.500L13.500 9V3M8 15h8', play: 'M7 4.5v15l12-7.500z', stop: 'M6 6h12v12H6z', reset: 'M5 12a7 7 0 1 0 2.500-5.300M5 4v4h4', check: 'M5 12.500l4.500 4.500L19 7.500', x: 'M6 6l12 12M18 6L6 18', up: 'M6 15l6-6l6 6', down: 'M6 9l6 6l6-6', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
   full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', step: 'M5 5v14M9 5l10 7l-10 7z', save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6', map: 'M4 6l5-2l6 2l5-2v14l-5 2l-6-2l-5 2zM9 4v14M15 6v14', home: 'M4 11l8-7l8 7v9h-5v-6H9v6H4z', book: 'M5 4h13v16H6.500A1.500 1.500 0 0 1 5 18.500zM5 17h13', game: 'M7 8h10a4 4 0 0 1 4 4v2a3.500 3.500 0 0 1-6.500 1.500h-5A3.500 3.500 0 0 1 3 14v-2a4 4 0 0 1 4-4zM8 10.500v3M6.500 12h3M16 11.500v.01M17.500 13v.01',
   shop: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2', cup: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8', folder: 'M4 6h6l2 2h8v11H4z', pen: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3', user: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0', gear: 'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100',

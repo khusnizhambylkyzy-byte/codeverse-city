@@ -24,7 +24,7 @@ export interface Student {
 export interface Klass { id: string; name: string; grade: Grade; code: string }
 export interface Task { id: string; classId: string; kind: 'code' | 'quiz' | 'homework'; title: string; text: string; sol?: string; tests?: string[]; quiz?: Quiz[]; due?: string; week?: number; at: number }
 export interface LessonEdit { note?: string; extra?: string; ask?: T; date?: string }
-export interface Settings { lang: Lang; theme: 'auto' | 'light' | 'dark'; sky: 'auto' | 'day' | 'night'; motion: boolean; font: number }
+export interface Settings { lang: Lang; theme: 'auto' | 'light' | 'dark'; sky: 'auto' | 'day' | 'night'; motion: boolean; font: number; sound?: boolean }
 export interface Root { v: 1; students: Record<string, Student>; current?: string; teacher?: { name: string; salt: string; hash: string }; classes: Klass[]; access: Record<string, 'open' | 'closed'>; tasks: Task[]; edits: Record<string, LessonEdit>; settings: Settings; demo?: boolean; expo?: Student[] }
 
 const KEY = 'cvc.v1', DEMO = 'cvc.demo', DESK = 'cvc.desk'; // DESK: the signed-in teacher's copy of the shared database
@@ -68,6 +68,8 @@ export const rec = (s: Student, g: number, w: number): LessonRec => (s.lessons[l
 export const peek = (s: Student, g: number, w: number): LessonRec => s.lessons[lk(g, w)] ?? { missions: {} };
 export const missionDone = (r: LessonRec) => Object.values(r.missions).some(m => m.ok);
 export const STAGES = ['inquiry', 'theory', 'pseudo', 'flow', 'code', 'mission', 'reflect'] as const;
+/** 0–3 stars: one for finishing a level, more for the quality of its stages (best results count, so a replay can add stars). */
+export const starsOf = (r: LessonRec) => { if (!r.doneAt) return 0; const q = (r.theory ?? 0) * .25 + (r.pseudo ?? 0) * .2 + (r.flow ?? 0) * .2 + (r.code ?? 0) * .35; return q >= .9 ? 3 : q >= .7 ? 2 : 1; };
 export type Stage = typeof STAGES[number];
 export const stageDone = (r: LessonRec, s: Stage) => ({ inquiry: r.inquiry !== undefined, theory: r.theory !== undefined, pseudo: r.pseudo !== undefined, flow: r.flow !== undefined, code: r.code !== undefined, mission: missionDone(r), reflect: !!r.reflection })[s];
 export const stagesDone = (r: LessonRec) => STAGES.filter(s => stageDone(r, s)).length;
